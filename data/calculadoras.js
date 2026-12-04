@@ -551,4 +551,89 @@
       },
       ref: 'Mosteller RD. N Engl J Med 1987.' }
   ];
+
+  /* ---------- dosis pediátricas ----------
+     d: mg/kg por dosis · dd: mg/kg al día (se divide en k tomas) · k: tomas al día (0 = dosis única)
+     mx: máximo por dosis (mg) · mxd: máximo al día (mg) · mn: mínimo por dosis · p: [mg, mL, presentación] */
+  const PED = window.DOSIS_PED = [
+    { n: 'Paracetamol', u: 'fiebre y dolor', via: 'Oral', d: 15, k: 4, f: 'cada 6 horas (puede ser cada 4–6 h)', mx: 1000, mxd: 4000, p: [160, 5, 'suspensión 160 mg/5 mL'], x: 'Gotas de 100 mg/mL: 0.15 mL/kg por dosis. Máximo 75 mg/kg al día. Intoxicación con más de 150 mg/kg en una toma: N-acetilcisteína.' },
+    { n: 'Ibuprofeno', u: 'fiebre, dolor e inflamación', via: 'Oral', d: 10, k: 3, f: 'cada 6–8 horas', mx: 400, mxd: 1200, p: [100, 5, 'suspensión 100 mg/5 mL'], x: 'Solo en mayores de 6 meses. Evítalo en deshidratación, varicela y enfermedad renal. Máximo 40 mg/kg al día.' },
+    { n: 'Amoxicilina dosis alta', fx: 'Amoxicilina', u: 'otitis media y neumonía', via: 'Oral', dd: 90, k: 2, f: 'cada 12 horas', mx: 2000, mxd: 4000, p: [500, 5, 'suspensión 500 mg/5 mL'], x: 'Otitis media aguda: 10 días en menores de 2 años, 5–7 días en mayores. Neumonía: 5 días.' },
+    { n: 'Amoxicilina dosis estándar', fx: 'Amoxicilina', u: 'faringoamigdalitis estreptocócica', via: 'Oral', dd: 50, k: 2, f: 'cada 12 horas por 10 días', mxd: 1000, p: [250, 5, 'suspensión 250 mg/5 mL'], x: 'Máximo 1 g al día en faringitis. Alternativa: penicilina G benzatínica IM dosis única (600,000 U si pesa menos de 27 kg; 1,200,000 U si pesa más).' },
+    { n: 'Amoxicilina-clavulanato', fx: 'Amoxicilina', u: 'otitis o sinusitis que no respondió', via: 'Oral', dd: 90, k: 2, f: 'cada 12 horas', mx: 2000, mxd: 4000, p: [600, 5, 'suspensión ES 600 mg/5 mL'], x: 'La dosis se calcula sobre la amoxicilina. Con la suspensión de 400 mg/5 mL se usa 45 mg/kg/día para no dar demasiado clavulanato (diarrea).' },
+    { n: 'Azitromicina', u: 'neumonía atípica, tos ferina', via: 'Oral', d: 10, k: 1, f: 'una vez al día; días 2 a 5 la mitad (5 mg/kg)', mx: 500, p: [200, 5, 'suspensión 200 mg/5 mL'], x: 'Esquema de 5 días: 10 mg/kg el día 1 (máx. 500 mg) y 5 mg/kg los días 2 a 5 (máx. 250 mg). Faringitis en alérgicos a penicilina: 12 mg/kg/día por 5 días.' },
+    { n: 'Cefalexina', u: 'piel y tejidos blandos, IVU', via: 'Oral', dd: 50, k: 4, f: 'cada 6 horas', mx: 1000, mxd: 4000, p: [250, 5, 'suspensión 250 mg/5 mL'], x: 'Impétigo extenso, celulitis leve, infección urinaria no complicada.' },
+    { n: 'Trimetoprim-sulfametoxazol', u: 'infección urinaria', via: 'Oral', dd: 8, k: 2, f: 'cada 12 horas', mx: 160, mxd: 320, p: [40, 5, 'suspensión 40 mg TMP / 200 mg SMX por 5 mL'], x: 'La dosis se calcula sobre el trimetoprim. Contraindicado en menores de 2 meses por riesgo de kernícterus.' },
+    { n: 'Metronidazol', u: 'amebiasis intestinal', via: 'Oral', dd: 35, k: 3, f: 'cada 8 horas por 7–10 días', mx: 750, mxd: 2250, p: [250, 5, 'suspensión 250 mg/5 mL'], x: 'Giardiasis: 15 mg/kg/día cada 8 horas por 5–7 días. Efecto antabuse con alcohol y sabor metálico.' },
+    { n: 'Ceftriaxona', u: 'neumonía grave, pielonefritis', via: 'IV o IM', dd: 50, k: 1, f: 'cada 24 horas', mx: 2000, mxd: 2000, x: 'Meningitis: 100 mg/kg/día (máximo 4 g). No la uses en neonatos con hiperbilirrubinemia ni junto con calcio IV.' },
+    { n: 'Prednisolona', u: 'crisis asmática', via: 'Oral', dd: 1, k: 1, f: 'una vez al día por 3–5 días', mx: 40, mxd: 40, p: [15, 5, 'solución 15 mg/5 mL'], x: 'Rango 1–2 mg/kg/día. Máximo 20 mg en menores de 2 años, 30 mg de 2 a 5 años y 40 mg después.' },
+    { n: 'Dexametasona', u: 'crup', via: 'Oral o IM', d: 0.6, k: 0, f: 'dosis única', mx: 16, p: [4, 1, 'ampolleta 4 mg/mL (sirve por vía oral)'], x: 'En crup leve, 0.15 mg/kg también es eficaz. Todo niño con crup recibe dexametasona.' },
+    { n: 'Salbutamol nebulizado', u: 'crisis asmática', via: 'Nebulizado', d: 0.15, k: 0, f: 'cada 20 minutos en la primera hora', mn: 2.5, mx: 5, p: [5, 1, 'solución para nebulizar 5 mg/mL'], x: 'Con inhalador y espaciador: 2 a 4 disparos (menores de 20 kg) o 4 a 8 disparos, cada 20 minutos.' },
+    { n: 'Ondansetrón', u: 'vómito en gastroenteritis', via: 'IV, IM u oral', d: 0.15, k: 0, f: 'dosis única', mx: 4, p: [2, 1, 'ampolleta 2 mg/mL'], x: 'Solo si el vómito impide la hidratación oral. Alarga el QT.' },
+    { n: 'Epinefrina (adrenalina)', u: 'anafilaxia', via: 'IM en la cara lateral del muslo', d: 0.01, k: 0, f: 'repite cada 5–15 minutos si no mejora', mx: 0.5, p: [1, 1, 'ampolleta 1 mg/mL (1:1000)'], x: 'Es el tratamiento de primera línea; los antihistamínicos y esteroides van después. Máximo 0.3 mg en niños prepúberes y 0.5 mg en adolescentes.' },
+    { n: 'Naloxona', u: 'intoxicación por opioides', via: 'IV, IM o intranasal', d: 0.1, k: 0, f: 'repite cada 2–3 minutos según respuesta', mx: 2, p: [0.4, 1, 'ampolleta 0.4 mg/mL'], x: 'Dura menos que muchos opioides: vigila que no vuelva la depresión respiratoria.' },
+    { n: 'Midazolam', u: 'crisis convulsiva', via: 'IM, intranasal o bucal', d: 0.2, k: 0, f: 'dosis única; puede repetirse una vez a los 5–10 minutos', mx: 10, p: [5, 1, 'ampolleta 5 mg/mL'], x: 'Para crisis de más de 5 minutos. Si sigue después de 2 dosis de benzodiazepina: levetiracetam, fenitoína o valproato IV.' }
+  ];
+  const fmg = n => n < 1 ? (Math.round(n * 100) / 100).toLocaleString('es-MX') : n < 10 ? f1(n) : f0(n);
+  window.CALCS.push({ id: 'dosisped', n: 'Dosis pediátricas por peso', cat: 'ped',
+    d: 'Dosis en mg y en mL de los fármacos pediátricos más usados (analgésicos, antibióticos, urgencias).',
+    f: [{ k: 'peso', t: 'num', l: 'Peso', u: 'kg' }, { k: 'f', t: 'sel', l: 'Fármaco', o: PED.map((p, i) => [p.n + ' · ' + p.u, i]) }],
+    r: v => {
+      if (!ok(v.peso) || v.peso <= 0 || v.f == null) return null;
+      const p = PED[v.f], w = v.peso, rows = [];
+      let dose, day = null, cap = false;
+      if (p.dd) { day = p.dd * w; if (p.mxd && day > p.mxd) { day = p.mxd; cap = true; } dose = day / p.k; if (p.mx && dose > p.mx) { dose = p.mx; day = dose * p.k; cap = true; } }
+      else { dose = p.d * w; if (p.mx && dose > p.mx) { dose = p.mx; cap = true; } if (p.mn && dose < p.mn) dose = p.mn; if (p.k) { day = dose * p.k; if (p.mxd && day > p.mxd) { day = p.mxd; dose = day / p.k; cap = true; } } }
+      rows.push(['Frecuencia', p.f]);
+      if (p.p) rows.push(['Volumen por dosis', fmg(dose / p.p[0] * p.p[1]) + ' mL de ' + p.p[2]]);
+      rows.push(['Cálculo', p.dd ? p.dd + ' mg/kg/día en ' + p.k + (p.k === 1 ? ' toma' : ' tomas') : p.d + ' mg/kg por dosis']);
+      if (day != null && p.k > 1) rows.push(['Total al día', fmg(day) + ' mg']);
+      if (cap) rows.push(['Ojo', 'Se limitó a la dosis máxima']);
+      return { big: fmg(dose), u: 'mg por dosis', lvl: cap ? 'mid' : 'ok', t: p.n + ' · ' + p.via, x: p.x, rows };
+    },
+    perla: 'Revisa siempre la presentación que tienes a la mano: el volumen cambia con la concentración. En el examen suelen preguntar paracetamol 10–15 mg/kg/dosis, amoxicilina 80–90 mg/kg/día en otitis y epinefrina 0.01 mg/kg IM en anafilaxia.',
+    ref: 'Harriet Lane Handbook; GPC pediátricas de CENETEC; fichas técnicas.' });
+
+  /* ---------- relaciones: temas (t) y fármacos (fx) de cada calculadora ---------- */
+  const REL = {
+    glasgow: { t: ['toxindromes', 'opioides', 'ansioliticos'], fx: ['Naloxona', 'Flumazenil'] },
+    qsofa: { t: ['penicilinas', 'cefalosporinas', 'simpaticomimeticos'] },
+    chads: { t: ['anticoagulantes', 'antiarritmicos'], fx: ['Warfarina', 'Amiodarona', 'Digoxina'] },
+    hasbled: { t: ['anticoagulantes', 'antiplaquetarios'], fx: ['Warfarina', 'Clopidogrel'] },
+    'wells-tvp': { t: ['anticoagulantes'], fx: ['Warfarina'] },
+    pam: { t: ['antihipertensivos', 'simpaticomimeticos', 'insuficiencia-cardiaca'], fx: ['Nitroprusiato', 'Labetalol', 'Esmolol'] },
+    qtc: { t: ['antiarritmicos', 'interacciones', 'antipsicoticos', 'macrolidos', 'antiemeticos', 'triciclicos'], fx: ['Amiodarona', 'Claritromicina', 'Fluconazol'] },
+    'wells-tep': { t: ['anticoagulantes'], fx: ['Warfarina'] },
+    perc: { t: ['anticoagulantes'] },
+    winter: { t: ['salicilatos-paracetamol', 'antidiabeticos'] },
+    aa: { t: ['asma-epoc'] },
+    pafi: { t: ['asma-epoc'] },
+    curb65: { t: ['penicilinas', 'cefalosporinas', 'macrolidos', 'sulfas-quinolonas'], fx: ['Claritromicina'] },
+    centor: { t: ['penicilinas', 'macrolidos'] },
+    child: { t: ['farmacocinetica'] },
+    meld: { t: ['farmacocinetica'] },
+    ranson: { t: ['antiacidos'] },
+    ckdepi: { t: ['farmacocinetica', 'antidiabeticos', 'diureticos', 'antihipertensivos'], fx: ['Metformina', 'Digoxina', 'Litio', 'Espironolactona', 'Enalapril'] },
+    cockcroft: { t: ['farmacocinetica', 'interacciones', 'tetraciclinas-aminoglucosidos'], fx: ['Digoxina', 'Litio', 'Metformina'] },
+    fena: { t: ['diureticos'], fx: ['Furosemida'] },
+    anion: { t: ['alcoholes', 'salicilatos-paracetamol', 'antidiabeticos'], fx: ['Metformina'] },
+    osm: { t: ['alcoholes', 'diureticos'] },
+    nacorr: { t: ['insulinas'] },
+    cacorr: { t: ['hueso'] },
+    agua: { t: ['diureticos'], fx: ['Litio'] },
+    apgar: { t: ['embarazo'] },
+    silverman: { t: ['embarazo', 'corticoides'] },
+    capurro: { t: ['embarazo'] },
+    westley: { t: ['corticoides', 'simpaticomimeticos'] },
+    holliday: { t: ['pediatria-geriatria'] },
+    fpp: { t: ['embarazo', 'utero'] },
+    bishop: { t: ['utero'] },
+    alvarado: { t: ['penicilinas'] },
+    parkland: {},
+    phq9: { t: ['antidepresivos'] },
+    imc: { t: ['antidiabeticos', 'hipolipemiantes'] },
+    sc: { t: ['antineoplasicos', 'pediatria-geriatria'] },
+    dosisped: { t: ['pediatria-geriatria', 'farmacocinetica', 'penicilinas', 'aine-gota'], fx: ['Paracetamol', 'Metronidazol', 'Naloxona'] }
+  };
+  window.CALCS.forEach(c => { c.rel = REL[c.id] || {}; });
 })();

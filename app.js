@@ -191,6 +191,8 @@ function route() {
   if (h.startsWith('tema-') && TEMAS[h.slice(5)]) { renderTema(h.slice(5)); show('tema'); window.scrollTo(0, 0); return; }
   if (h.startsWith('m-') && MATI[h.slice(2)] && MATI[h.slice(2)].ruta) { renderMateria(h.slice(2)); show('materia'); window.scrollTo(0, 0); return; }
   if (h === 'calc') { renderCalcs(); show('calc'); window.scrollTo(0, 0); return; }
+  if (h === 'alg') { renderAlgos(); show('calc'); window.scrollTo(0, 0); return; }
+  if (h.startsWith('alg-') && AI[h.slice(4)]) { renderAlgo(h.slice(4)); show('calc'); window.scrollTo(0, 0); return; }
   if (h.startsWith('calc-') && CI[h.slice(5)]) { renderCalc(h.slice(5)); show('calc'); window.scrollTo(0, 0); return; }
   if (h === 'farmacos') { renderFarmacos(); show('farmacos'); window.scrollTo(0, 0); return; }
   renderHome(); show('home'); window.scrollTo(0, 0);
@@ -361,6 +363,7 @@ function renderHome() {
   $('#tools').innerHTML = [
     ['#farmacos', '', 'pastilla', '#0c8599', 'Fármacos', FARMACOS.length + ' fichas'],
     ['#calc', '', 'calc', '#2f9e44', 'Calculadoras', CALCS.length + ' escalas y fórmulas'],
+    ['#alg', '', 'ciclo', '#1971c2', 'Algoritmos', ALGOS.length + ' guías paso a paso'],
     ['', 'data-nav="search"', 'lupa', '#7048e8', 'Buscar', 'En todo el contenido'],
     ['', 'data-plan', 'calendario', '#e67700', 'Plan de estudio', S.plan.ex ? 'Revisa tus fechas' : 'Crea el tuyo']
   ].map(([h, at, ic, c, n, sb]) => h ? `<a class="qk" href="${h}" style="--c:${c}"><i>${icon(ic)}</i><b>${n}</b><small>${sb}</small></a>` : `<button class="qk" ${at} style="--c:${c}"><i>${icon(ic)}</i><b>${n}</b><small>${sb}</small></button>`).join('');
@@ -394,7 +397,7 @@ function renderMateria(id) {
   const mt = MATI[id]; MCUR = mt;
   $('#materia').style.setProperty('--c', mt.color);
   $('#mChips').innerHTML = chipsHTML();
-  $('#mBrand').textContent = 'ENARM · ' + mt.nombre;
+  $('#mBrand').textContent = mt.nombre;
   $('#mCrumbs').innerHTML = `<a href="#">Inicio</a><span>›</span><span>Materia</span>`;
   $('#mTitle').textContent = mt.nombre + (id === 'farmacologia' ? ' desde cero' : '');
   $('#mLead').textContent = mt.desc;
@@ -463,6 +466,7 @@ function openFarmaco(i) {
   const temas = (f.t || []).filter(id => TEMAS[id]);
   d.innerHTML = `<div class="dh"><div><h2>${esc(f.n)}</h2><small>${esc(f.g)}</small></div><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <div class="db"><dl class="dfx">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${md(v)}</dd></div>`).join('')}${f.dato ? `<div class="star"><dt>Dato ENARM</dt><dd>${md(f.dato)}</dd></div>` : ''}</dl>
+  ${toolsForFx(f.n)}
   ${temas.length ? `<p class="muted" style="margin-bottom:8px">Se estudia en:</p><div class="dbrow">${temas.map(id => `<button class="btn" data-tema="${id}">${esc(TEMAS[id].nombre)} →</button>`).join('')}</div>` : ''}</div>`;
   if (!d.open) d.showModal();
 }
@@ -483,6 +487,7 @@ function searchIndex() {
   if (SIDX) return SIDX;
   const E = [], add = e => { e.raw = e.raw ? String(e.raw).replace(/\*\*/g, '') : ''; e.ht = norm(e.title); e.hb = norm(e.raw); E.push(e); };
   FARMACOS.forEach((f, i) => add({ k: 'f', i, title: f.n, sub: f.g, raw: [...(f.a || []), f.g, f.mec, f.uso].join(' · '), alias: norm((f.a || []).join(' ')), c: FXC(f), ic: 'pastilla' }));
+  ALGOS.forEach(a => { const k = ccat(a.cat); add({ k: 'a', id: a.id, title: a.n, sub: 'Algoritmo · ' + k[1], raw: a.d, c: k[2], ic: 'ciclo' }); });
   CALCS.forEach(c => { const k = ccat(c.cat); add({ k: 'k', id: c.id, title: c.n, sub: 'Calculadora · ' + k[1], raw: c.d, c: k[2], ic: 'calc' }); });
   MATS.forEach(mt => mt.ruta.modulos.forEach(m => m.temas.forEach(tp => add({ k: 't', id: tp.id, ready: !!TEMAS[tp.id], title: tp.nombre, sub: mt.nombre + ' · ' + m.nombre + (TEMAS[tp.id] ? '' : ' · en preparación'), raw: tp.desc || '', c: m.color, ic: m.ic }))));
   Object.values(TEMAS).forEach(T => {
@@ -524,7 +529,7 @@ function runSearch(q) {
   res.sort((a, b) => b[0] - a[0]);
   return { toks, res: res.map(r => r[1]) };
 }
-const SGROUPS = [['f', 'Fármacos', 6], ['k', 'Calculadoras', 3], ['t', 'Temas', 4], ['s', 'Secciones de teoría', 5], ['c', 'Flashcards', 5]];
+const SGROUPS = [['f', 'Fármacos', 6], ['k', 'Calculadoras', 3], ['a', 'Algoritmos', 3], ['t', 'Temas', 4], ['s', 'Secciones de teoría', 5], ['c', 'Flashcards', 5]];
 function renderSearch(box) {
   const inp = box.querySelector('input'), out = box.querySelector('.sres'), q = inp.value.trim();
   const r = runSearch(q);
@@ -533,7 +538,7 @@ function renderSearch(box) {
   SGROUPS.forEach(([k, name, cap]) => {
     const g = r.res.filter(e => e.k === k).slice(0, cap); if (!g.length) return;
     html += `<h4>${name}</h4>` + g.map(e => {
-      const attr = e.k === 'f' ? `data-farmaco="${e.i}"` : e.k === 'k' ? `data-calcgo="${e.id}"` : e.k === 't' ? (e.ready ? `data-tema="${e.id}"` : `data-pend="${e.id}"`) : `data-tema="${e.tema}" data-sec="${e.sec}"`;
+      const attr = e.k === 'f' ? `data-farmaco="${e.i}"` : e.k === 'k' ? `data-calcgo="${e.id}"` : e.k === 'a' ? `data-alggo="${e.id}"` : e.k === 't' ? (e.ready ? `data-tema="${e.id}"` : `data-pend="${e.id}"`) : `data-tema="${e.tema}" data-sec="${e.sec}"`;
       let sub = esc(e.sub);
       if ((e.k === 's' || e.k === 'c') && !r.toks.every(t => e.ht.includes(t))) { const sn = snippet(e.raw, r.toks); if (sn) sub += ' — ' + sn; }
       return `<button ${attr} style="--c:${e.c}"><i>${icon(e.ic)}</i><span><b>${hl(e.title, r.toks)}</b><small>${sub}</small></span></button>`;
@@ -592,7 +597,7 @@ function renderTema(id) {
   $('#tChips').innerHTML = chipsHTML();
   const mt = m.mat;
   $('#tBack').href = '#m-' + mt.id; $('#tBack').textContent = '← ' + mt.nombre;
-  $('#tBrand').textContent = 'ENARM · ' + mt.nombre;
+  $('#tBrand').textContent = mt.nombre;
   $('#tMod').innerHTML = `<a href="#">Inicio</a><span>›</span><a href="#m-${mt.id}">${esc(mt.nombre)}</a><span>›</span><span>Módulo ${m.n} · ${esc(m.nombre)}</span>`;
   $('#tTitle').textContent = t.nombre;
   $('#tIntro').textContent = t.intro;
@@ -627,7 +632,7 @@ function tabAprende(t, p) {
       return `<section class="sec" id="sec-${s.id}"><div class="sech2"><span class="n">${i + 1}</span><div><small>Sección ${i + 1} de ${t.secciones.length}</small><h2>${esc(s.titulo)}</h2></div></div>
         <div class="esen">${icon('llave')}<div><b>Lo esencial</b>${md(s.esencial)}</div></div>${s.bloques.map(block).join('')}
         <div class="secf"><button class="btn ${done ? 'done' : 'yel'}" data-read="${s.id}">${done ? '✓ Estudiada' : 'Marcar como estudiada · +5 XP'}</button>${nC(s.id) ? `<button class="btn" data-go="cards" data-sec="${s.id}">Flashcards de esta sección (${nC(s.id)})</button>` : ''}</div></section>`;
-    }).join('')}</div></div>`;
+    }).join('')}${toolsForTema(t.id)}</div></div>`;
 }
 function startCard(pic, title, text, nums, btn, extra) {
   return `<section class="start"><div class="pic">${ILLU[pic]}</div><div><h2>${title}</h2><p>${text}</p><div class="nums">${nums.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${btn}${extra || ''}</div></section>`;
@@ -1040,6 +1045,75 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sOver').classList.contains('hide')) closeSearch(); });
 
 
+
+/* ---------- algoritmos ---------- */
+const ALGOS = window.ALGOS || [], AI = {};
+ALGOS.forEach(a => { AI[a.id] = a; });
+let AID = null, AP = [], AL = [], CPRE = null;
+const cSwitch = cur => `<nav class="cswitch" aria-label="Herramientas clínicas"><a href="#calc"${cur === 'calc' ? ' aria-current="page"' : ''}>${icon('calc')}Calculadoras <span>${CALCS.length}</span></a><a href="#alg"${cur === 'alg' ? ' aria-current="page"' : ''}>${icon('ciclo')}Algoritmos <span>${ALGOS.length}</span></a></nav>`;
+function renderAlgos() {
+  AID = null; CCUR = null;
+  $('#calc .brand span').textContent = 'Algoritmos';
+  $('#cBody').innerHTML = `<section class="in fxhead chead">${cSwitch('alg')}
+    <h1>Algoritmos</h1>
+    <p class="lead">Las guías de práctica clínica convertidas en preguntas: contestas lo que encuentras en el paciente y llegas a la conducta a seguir, que es justo lo que pregunta el ENARM.</p></section>
+  <section class="in clist"><div class="agrid">${ALGOS.map(a => { const k = ccat(a.cat), nq = Object.values(a.nodes).filter(n => !n.f).length, nf = Object.values(a.nodes).filter(n => n.f).length; return `<a class="acard" href="#alg-${a.id}" style="--c:${k[2]}"><i>${icon(k[3])}</i><span><small>${esc(k[1])}</small><b>${esc(a.n)}</b><em>${esc(a.d)}</em><u>${nq} decisiones · ${nf} desenlaces</u></span></a>`; }).join('')}</div></section>`;
+}
+function renderAlgo(id) {
+  AID = id; CCUR = null; AP = [AI[id].start]; AL = [];
+  $('#calc .brand span').textContent = 'Algoritmos';
+  drawAlgo(false);
+}
+function drawAlgo(scroll) {
+  const a = AI[AID], k = ccat(a.cat), cur = a.nodes[AP[AP.length - 1]];
+  const past = AP.slice(0, -1).map((nid, i) => `<li class="adone"><span class="an">${i + 1}</span><div><p>${esc(a.nodes[nid].q)}</p><b>${esc(AL[i])}</b></div><button data-aback="${i}" aria-label="Cambiar esta respuesta">Cambiar</button></li>`).join('');
+  const now = cur.f
+    ? `<li class="afin ${cur.lvl}"><span class="an">✓</span><div><small>Conducta</small><h3>${esc(cur.t)}</h3><p>${esc(cur.x)}</p>${cur.l ? `<ul>${cur.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<button class="btn" data-areset>↺ Empezar de nuevo</button></div></li>`
+    : `<li class="anow"><span class="an">${AP.length}</span><div><p class="aq">${esc(cur.q)}</p>${cur.h ? `<p class="ah">${esc(cur.h)}</p>` : ''}<div class="aopts">${cur.o.map(([l, n]) => `<button data-ao="${n}" data-al="${esc(l)}">${esc(l)}<i>→</i></button>`).join('')}</div></div></li>`;
+  $('#cBody').innerHTML = `<section class="in cone" style="--c:${k[2]}">
+    <a class="cback" href="#alg">← Todos los algoritmos</a>
+    <div class="ctit"><i>${icon(k[3])}</i><div><small>${esc(k[1])} · Algoritmo</small><h1>${esc(a.n)}</h1><p>${esc(a.d)}</p></div></div>
+    <ol class="apath">${past}${now}</ol>
+    ${AP.length > 1 && !cur.f ? '<button class="btn alnk" data-areset>↺ Empezar de nuevo</button>' : ''}
+    ${relHTML(a.rel, a.id)}
+    <p class="cref">Basado en: ${esc(a.ref)} Revisa siempre la versión vigente de la guía.</p>
+  </section>`;
+  if (scroll) { const el = document.querySelector('.anow, .afin'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+
+/* ---------- conexiones entre temas, fármacos, calculadoras y algoritmos ---------- */
+const fxIdx = n => FARMACOS.findIndex(f => norm(f.n) === norm(n));
+const pedIdx = n => (window.DOSIS_PED || []).findIndex(p => norm(p.fx || p.n) === norm(n));
+function relHTML(rel, self) {
+  if (!rel) return '';
+  const temas = (rel.t || []).filter(id => TEMAS[id]);
+  const fx = (rel.fx || []).map(fxIdx).filter(i => i >= 0);
+  const calcs = (rel.k || []).filter(id => CI[id] && id !== self);
+  const algos = ALGOS.filter(a => a.id !== self && ((a.rel.k || []).includes(self) || (rel.t || []).some(t => (a.rel.t || []).includes(t) && TEMAS[t])));
+  if (!temas.length && !fx.length && !calcs.length && !algos.length) return '';
+  const grp = (title, html) => html ? `<div><h4>${title}</h4><div class="rchips">${html}</div></div>` : '';
+  return `<section class="relx"><h3>Conectado con</h3>
+    ${grp('Temas', temas.map(id => `<button data-tema="${id}">${icon('libro')}${esc(TEMAS[id].nombre)}</button>`).join(''))}
+    ${grp('Fármacos', fx.map(i => `<button data-farmaco="${i}">${icon('pastilla')}${esc(FARMACOS[i].n)}</button>`).join(''))}
+    ${grp('Calculadoras', calcs.map(id => `<button data-calcgo="${id}">${icon('calc')}${esc(CI[id].n)}</button>`).join(''))}
+    ${grp('Algoritmos', algos.map(a => `<button data-alggo="${a.id}">${icon('ciclo')}${esc(a.n)}</button>`).join(''))}
+  </section>`;
+}
+function toolsForFx(name) {
+  const n = norm(name);
+  const calcs = CALCS.filter(c => (c.rel.fx || []).some(x => norm(x) === n));
+  const algos = ALGOS.filter(a => (a.rel.fx || []).some(x => norm(x) === n));
+  const pi = pedIdx(name);
+  if (!calcs.length && !algos.length && pi < 0) return '';
+  return `<p class="muted" style="margin-bottom:8px">Herramientas clínicas:</p><div class="dbrow">${pi >= 0 ? `<button class="btn" data-calcgo="dosisped" data-pre='{"f":${pi}}'>${icon('calc')} Dosis pediátrica →</button>` : ''}${calcs.filter(c => c.id !== 'dosisped').map(c => `<button class="btn" data-calcgo="${c.id}">${icon('calc')} ${esc(c.n)} →</button>`).join('')}${algos.map(a => `<button class="btn" data-alggo="${a.id}">${icon('ciclo')} ${esc(a.n)} →</button>`).join('')}</div>`;
+}
+function toolsForTema(id) {
+  const calcs = CALCS.filter(c => (c.rel.t || []).includes(id));
+  const algos = ALGOS.filter(a => (a.rel.t || []).includes(id));
+  if (!calcs.length && !algos.length) return '';
+  return `<section class="relx ttools"><h3>Úsalo en la práctica</h3><p>Herramientas clínicas conectadas con este tema.</p><div class="rchips">${algos.map(a => `<button data-alggo="${a.id}">${icon('ciclo')}${esc(a.n)}</button>`).join('')}${calcs.map(c => `<button data-calcgo="${c.id}">${icon('calc')}${esc(c.n)}</button>`).join('')}</div></section>`;
+}
+
 /* ---------- calculadoras ---------- */
 const CALCS = window.CALCS || [], CCAT = window.CALC_CAT || [], CI = {};
 CALCS.forEach(c => { CI[c.id] = c; });
@@ -1051,7 +1125,9 @@ function renderCalcs() {
   CCUR = null;
   const rec = calcRecent().filter(id => CI[id]);
   const cats = [['all', 'Todas']].concat(CCAT.filter(c => CALCS.some(x => x.cat === c[0])).map(c => [c[0], c[1]]));
+  $('#calc .brand span').textContent = 'Calculadoras';
   $('#cBody').innerHTML = `<section class="in fxhead chead">
+    ${cSwitch('calc')}
     <h1>Calculadoras</h1>
     <p class="lead">${CALCS.length} escalas y fórmulas clínicas que salen en el ENARM. Cada una te da el resultado, qué significa y el dato que suelen preguntar.</p>
     <div class="fxtools"><input type="search" id="cFilter" placeholder="Buscar: Glasgow, sodio, Apgar…" aria-label="Buscar calculadora" autocomplete="off">
@@ -1078,7 +1154,7 @@ function cFieldHTML(f, sc) {
   return '';
 }
 function renderCalc(id) {
-  const c = CI[id], k = ccat(c.cat); CCUR = c; CV = {};
+  const c = CI[id], k = ccat(c.cat); CCUR = c; CV = {}; $('#calc .brand span').textContent = 'Calculadoras';
   try { localStorage.setItem(CREC, JSON.stringify([id, ...calcRecent().filter(x => x !== id)].slice(0, 6))); } catch (e) {}
   $('#cBody').innerHTML = `<section class="in cone" style="--c:${k[2]}">
     <a class="cback" href="#calc">← Todas las calculadoras</a>
@@ -1088,8 +1164,10 @@ function renderCalc(id) {
       <aside class="cres" id="cRes" aria-live="polite"></aside>
     </div>
     ${c.perla ? `<div class="cperla"><b>Dato ENARM</b><p>${esc(c.perla)}</p></div>` : ''}
+    ${relHTML(c.rel, c.id)}
     ${c.ref ? `<p class="cref">Referencia: ${esc(c.ref)}</p>` : ''}
   </section>`;
+  if (CPRE && CPRE.id === id) { Object.entries(CPRE.v).forEach(([k, i]) => { CV[k] = i; const b = document.querySelector(`[data-cf="${k}"][data-cv="${i}"]`); if (b) { b.parentNode.querySelectorAll('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b)); } }); CPRE = null; }
   calcRun();
 }
 function calcRun() {
@@ -1119,7 +1197,11 @@ function calcRun() {
   el.innerHTML = `<small>Resultado</small>${R.big != null ? `<div class="cbig"><b>${esc(R.big)}</b><span>${esc(R.u || '')}</span></div>` : ''}<h3>${esc(R.t || '')}</h3>${R.x ? `<p>${esc(R.x)}</p>` : ''}${R.rows && R.rows.length ? `<dl>${R.rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}`;
 }
 document.addEventListener('click', e => {
-  const g = e.target.closest('[data-calcgo]'); if (g) { closeSearch(); location.hash = 'calc-' + g.dataset.calcgo; return; }
+  const g = e.target.closest('[data-calcgo]'); if (g) { const d = $('#sheet'); if (d.open) d.close(); closeSearch(); if (g.dataset.pre) CPRE = { id: g.dataset.calcgo, v: JSON.parse(g.dataset.pre) }; location.hash = 'calc-' + g.dataset.calcgo; return; }
+  const ag = e.target.closest('[data-alggo]'); if (ag) { const d = $('#sheet'); if (d.open) d.close(); closeSearch(); location.hash = 'alg-' + ag.dataset.alggo; return; }
+  const ao = e.target.closest('[data-ao]'); if (ao && AID) { AP.push(ao.dataset.ao); AL.push(ao.dataset.al); drawAlgo(true); return; }
+  const ab = e.target.closest('[data-aback]'); if (ab && AID) { const i = +ab.dataset.aback; AP = AP.slice(0, i + 1); AL = AL.slice(0, i); drawAlgo(true); return; }
+  if (e.target.closest('[data-areset]') && AID) { AP = [AI[AID].start]; AL = []; drawAlgo(true); return; }
   const b = e.target.closest('[data-cf]');
   if (b && CCUR) { CV[b.dataset.cf] = +b.dataset.cv; b.parentNode.querySelectorAll('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b)); calcRun(); return; }
   if (e.target.closest('[data-creset]') && CCUR) { const y = window.scrollY; renderCalc(CCUR.id); window.scrollTo(0, y); return; }
