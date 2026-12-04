@@ -184,7 +184,7 @@ function tNext() {
 
 /* ---------- vistas ---------- */
 let MCUR = null;
-function show(v) { ['home', 'materia', 'farmacos', 'tema', 'quiz', 'result'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); document.body.dataset.view = v; }
+function show(v) { ['home', 'materia', 'farmacos', 'tema', 'quiz', 'result'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); document.body.dataset.view = v; const nv = v === 'home' ? 'home' : v === 'farmacos' ? 'fx' : (v === 'materia' || v === 'tema') ? 'study' : ''; document.querySelectorAll('#tabbar [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === nv)); }
 function route() {
   if (Z && !$('#quiz').classList.contains('hide')) return;
   const h = location.hash.slice(1);
@@ -327,6 +327,7 @@ function savePlan() {
 function renderHome() {
   const t = today(), h = S.hist[t] || { xp: 0 }, s = streak();
   $('#chips').innerHTML = chipsHTML();
+  $('#tStats').innerHTML = chipsHTML();
   renderPlan();
 
   $('#ring').innerHTML = ringHTML(h.xp / S.meta, h.xp, '/' + S.meta + ' XP', h.xp >= S.meta ? '#ffb400' : 'var(--ink)');
@@ -348,7 +349,8 @@ function renderHome() {
   ].map(([go, ic, b, sp, em, dis, hot]) => `<button class="act${hot && !dis ? ' hot' : ''}" data-go="${go}" ${dis ? 'disabled' : ''}><i>${icon(ic)}</i><span><b>${b}</b>${sp}</span>${em !== '' ? `<em>${em}</em>` : '<span></span>'}</button>`).join('');
 
   $('#matSub').textContent = `${plural(MATS.length, 'materia', 'materias')} con contenido de ${CAT.length}. Las demás se agregan una por una.`;
-  $('#mats').innerHTML = CAT.map(mt => {
+  $('#soon').innerHTML = CAT.filter(mt => !mt.ruta).map(mt => `<button class="srow" style="--c:${mt.color}" data-soon="${mt.id}"><i>${icon(mt.ic)}</i><b>${esc(mt.nombre)}</b></button>`).join('');
+  $('#mats').innerHTML = CAT.filter(mt => mt.ruta).map(mt => {
     if (!mt.ruta) return `<button class="mat soon" style="--c:${mt.color}" data-soon="${mt.id}"><div class="lh"><span class="lic">${icon(mt.ic)}</span><div><small>Próximamente</small><h3>${esc(mt.nombre)}</h3></div><span></span></div><p>${esc(mt.desc)}</p><div class="mfoot"></div></button>`;
     const st = matStats(mt);
     return `<button class="mat" style="--c:${mt.color}" data-mat="${mt.id}"><div class="lh"><span class="lic">${icon(mt.ic)}</span><div><small>${mt.ruta.modulos.length} módulos · ${st.all.length} temas</small><h3>${esc(mt.nombre)}</h3></div><span class="lpct">${pct(st.prog)}%</span></div><p>${esc(mt.desc)}</p>
@@ -531,7 +533,7 @@ function renderSearch(box) {
   out.innerHTML = (html || `<p class="none">Nada coincide con “${esc(q)}”. Prueba con otra palabra.</p>`) + `<a class="all" href="#farmacos">Ver índice de fármacos</a>`;
   out.classList.remove('hide');
 }
-function closeSearch() { document.querySelectorAll('.srch').forEach(b => { b.querySelector('.sres').classList.add('hide'); b.querySelector('input').value = ''; }); }
+function closeSearch() { const ov = $('#sOver'); if (ov) ov.classList.add('hide'); document.querySelectorAll('.srch').forEach(b => { b.querySelector('.sres').classList.add('hide'); b.querySelector('input').value = ''; }); }
 let sTimer = 0;
 document.addEventListener('input', e => {
   if (e.target.matches('[data-search]')) { const box = e.target.closest('.srch'); clearTimeout(sTimer); sTimer = setTimeout(() => renderSearch(box), 90); }
@@ -607,9 +609,9 @@ function watchToc() {
 }
 function tabAprende(t, p) {
   const nC = sid => t.tarjetas.filter(c => c.s === sid).length;
-  return `<div class="art"><aside class="toc"><h3>Contenido</h3><div class="tocp"><span class="track"><i style="width:${pct(p.read / p.readT)}%"></i></span>${p.read}/${p.readT}</div>
+  return `<div class="art"><details class="toc"${matchMedia('(min-width:1081px)').matches ? ' open' : ''}><summary><h3>Contenido del tema</h3><div class="tocp"><span class="track"><i style="width:${pct(p.read / p.readT)}%"></i></span>${p.read}/${p.readT}</div></summary>
     <nav>${t.mapa ? '<button data-goto="mapa"><i>★</i>Mapa del tema</button>' : ''}${t.secciones.map((s, i) => { const d = S.leido[secKey(t.id, s.id)]; return `<button data-goto="${s.id}" class="${d ? 'done' : ''}"><i>${d ? '✓' : i + 1}</i>${esc(s.titulo)}</button>`; }).join('')}</nav>
-    <p class="src"><b>Fuentes:</b> ${t.fuentes.map(esc).join('; ')}.</p></aside>
+    <p class="src"><b>Fuentes:</b> ${t.fuentes.map(esc).join('; ')}.</p></details>
     <div>${t.mapa ? `<section class="mapcard" id="sec-mapa"><h2>Mapa del tema</h2><p>Todo el tema en una sola vista. Léelo antes de empezar y vuelve aquí al final para repasar.</p>${block({ mapa: t.mapa })}</section>` : ''}
     ${t.secciones.map((s, i) => {
       const done = !!S.leido[secKey(t.id, s.id)];
@@ -963,6 +965,7 @@ function pRender() {
   fab.classList.toggle('run', run || !!PO.left);
   fab.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="currentColor"/><path d="M24 11c-2-4-6-5-9-4 3 1 5 3 6 5M24 11c2-4 6-5 9-4-3 1-5 3-6 5M24 11v-5" stroke="#2f9e44" stroke-width="3" fill="none" stroke-linecap="round"/></svg>${run || PO.left ? `<b>${mmss(left)}</b>` : '<b>Pomodoro</b>'}`;
   fab.setAttribute('aria-label', 'Pomodoro' + (run ? ', quedan ' + mmss(left) : ''));
+  const tbp = $('#tbPomo'); if (tbp) { tbp.classList.toggle('run', run || !!PO.left); tbp.querySelector('b').textContent = run || PO.left ? mmss(left) : 'Pomodoro'; }
   document.title = run ? mmss(left) + ' · ' + mname + ' — ' + TITLE : TITLE;
   if (pan.classList.contains('hide')) return;
   const R = 70, C = 2 * Math.PI * R, h = S.hist[today()] || {};
@@ -1009,6 +1012,21 @@ document.addEventListener('click', e => {
   fsApply(); toast('Tamaño del texto: ' + Math.round(FS[fsI] * 100) + '%');
 });
 fsApply();
+
+
+/* ---------- barra inferior (celular) y búsqueda a pantalla completa ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-nav]'), c = e.target.closest('[data-sclose]');
+  if (c) { closeSearch(); return; }
+  if (!b) return;
+  const n = b.dataset.nav;
+  if (n === 'home') { if (location.hash && location.hash !== '#') location.hash = ''; else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (n === 'study') { const mt = temaMat(S.last) || MATS[0]; const h = '#m-' + mt.id; if (location.hash === h) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.hash = h; }
+  if (n === 'fx') location.hash = 'farmacos';
+  if (n === 'search') { const ov = $('#sOver'); ov.classList.remove('hide'); const i = ov.querySelector('input'); i.value = ''; ov.querySelector('.sres').classList.add('hide'); setTimeout(() => i.focus(), 30); }
+  if (n === 'pomo') { $('#pomoPanel').classList.toggle('hide'); pRender(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sOver').classList.contains('hide')) closeSearch(); });
 
 /* ---------- arranque ---------- */
 checkFreeze();

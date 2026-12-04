@@ -600,6 +600,100 @@ dialog::backdrop{background:rgb(8 12 20/.55)}
  .gr small{display:none}
  #qActs .btn{min-width:0;flex:1}
 }
+
+/* ===== orden y respiro (v5) ===== */
+.home-hero{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"title today" "plan today";align-items:start}
+.h-title{grid-area:title}.home-hero .today{grid-area:today}.home-hero .plan{grid-area:plan}
+.h-title .lead{margin-bottom:0}
+.tstats{display:none}
+.soonh{font-size:1.125rem;color:var(--mute);margin:30px 0 12px;font-weight:800}
+.soonl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.srow{--c:var(--cob);display:flex;align-items:center;gap:12px;text-align:left;border:1.5px dashed var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;min-height:58px;color:var(--ink)}
+.srow:hover{border-color:var(--c)}
+.srow i{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,var(--sheet));color:var(--c)}
+.srow i svg{width:22px;height:22px}
+.srow b{font-size:1rem;line-height:1.25;font-weight:700}
+.toc summary{list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.tabbar,.sover{display:none}
+@media (min-width:1081px){.toc summary{pointer-events:none}}
+@media (max-width:1080px){
+ .soonl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toc summary{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+ .toc summary h3{margin:0;font-size:1.0625rem;color:var(--ink)}
+ .toc summary .tocp{margin:0;flex:1}
+ .toc summary::after{content:"Ver ▾";font-weight:800;color:var(--link);font-size:.95rem;white-space:nowrap}
+ .toc[open] summary::after{content:"Ocultar ▴"}
+ .toc[open] summary{margin-bottom:10px}
+}
+@media (max-width:760px){
+ .in{padding-inline:18px}
+ .top .in{min-height:58px;flex-wrap:nowrap;padding-block:8px;gap:10px}
+ .top .chips,.top .srch{display:none}
+ #materia .top .brand,#tema .top .brand,#farmacos .top .brand{display:none}
+ .fsz{margin-left:auto}
+ .back{padding:6px 14px;min-height:42px;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+ .home-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "today" "plan";gap:18px;padding-block:22px 30px}
+ .hero h1{font-size:1.9rem}
+ .lead{font-size:1.0625rem;margin:8px 0 0;line-height:1.5}
+ .tstats{display:flex;flex-wrap:wrap;gap:6px}
+ .today{border-radius:20px;padding:18px 16px;gap:16px}
+ .goal h2{font-size:1.25rem}
+ .plan{padding:18px 16px;border-radius:20px;gap:16px}
+ .pcount{width:60px;height:60px;border-radius:16px}.pcount b{font-size:1.5rem}.plan.empty .pcount svg{width:32px;height:32px}
+ .ptop{gap:8px 14px}.ptop h2{font-size:1.25rem}.ptop>.btn{grid-column:1/-1;width:100%}
+ .pfoot{gap:12px}.pfoot .btn{width:100%}
+ .pmh{grid-template-columns:40px minmax(0,1fr)}.pmh>.tag,.pmh>.btn{grid-column:1/-1;justify-self:start}
+ .mapband{padding-block:30px}
+ .sech{margin-bottom:16px}
+ .sech h2{font-size:1.6rem}
+ .mats{grid-template-columns:minmax(0,1fr);gap:12px}
+ .mat{min-height:0;padding:16px;gap:12px}
+ .soonl{grid-template-columns:minmax(0,1fr);gap:8px}
+ .lower{padding-block:30px;gap:16px}
+ .panel{padding:18px 16px}
+ #materia .hero{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:22px 30px}
+ #materia .hero h1{font-size:1.9rem;margin-top:6px}
+ .mside .figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mside .figs b{font-size:1.5rem}
+ .cont{border-radius:20px;padding:20px 18px}.cont h2{font-size:1.6rem}.cont .ill{width:140px;height:140px}
+ .line{padding:16px 14px 10px}
+ .thero .in{padding-block:20px 24px;gap:12px}
+ .thero h1{font-size:2rem;margin:6px 0 8px}
+ .thero p{font-size:1.0625rem;line-height:1.5}
+ .tbody{padding-block:20px 40px}
+ .toc{padding:12px 16px!important;margin-bottom:12px}
+ .mapcard{padding:16px;border-radius:18px}
+ .sec{padding-bottom:28px;margin-bottom:28px}
+ .sech2{gap:12px;margin-bottom:14px}
+ .sech2 .n{width:40px;height:40px;font-size:1.2rem;border-radius:12px}
+ .sech2 h2{font-size:1.45rem}
+ .esen{padding:14px;gap:10px;font-size:1.0625rem}
+ .secf .btn{width:100%}
+ .fxhead{padding-top:22px}
+ .fxtools{position:static}
+ .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;background:color-mix(in srgb,var(--sheet) 95%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ .tabbar button{display:grid;justify-items:center;align-content:center;gap:3px;border:0;background:none;color:var(--mute);font-size:12px;font-weight:700;padding:4px 2px;min-height:56px;border-radius:12px}
+ .tabbar button b{font-weight:700;font-variant-numeric:tabular-nums}
+ .tabbar svg{width:24px;height:24px}
+ .tabbar button.on{color:var(--ink)}
+ .tabbar button.on svg{color:var(--cob)}
+ .tabbar #tbPomo svg{color:#e8590c}
+ .tabbar #tbPomo.run{color:#e8590c}
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ body[data-view=quiz],body[data-view=result]{padding-bottom:0}
+ body[data-view=quiz] .tabbar,body[data-view=result] .tabbar{display:none}
+ .pomofab{display:none}
+ .pomop{bottom:calc(76px + env(safe-area-inset-bottom));right:12px}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .foot,.tbody,.fxlist,.mapband:last-child{padding-bottom:40px}
+ .sover{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+ .sover .srch{flex:1;display:flex;flex-direction:column;min-height:0}
+ .sover .sbar{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+ .sover .sbar input{flex:1}
+ .sover .sres{position:static;flex:1;overflow:auto;width:auto;max-height:none;box-shadow:none;border:0;border-radius:0;padding:6px 8px 24px}
+ .sover .shint{margin:16px 20px;color:var(--mute);font-size:1rem}
+ .sover .sres:not(.hide)+.shint{display:none}
+}
 </style>
 </head>
 <body>
@@ -612,17 +706,18 @@ dialog::backdrop{background:rgb(8 12 20/.55)}
     <div class="chips" id="chips"></div>
   </div></header>
 
-  <section class="hero in">
-    <div>
+  <section class="hero home-hero in">
+    <div class="h-title">
       <h1>Tu camino al ENARM</h1>
       <p class="lead">Todas las materias en un solo lugar, con un plan que te dice qué estudiar cada semana. Cada tema en cuatro pasos: teoría, flashcards, preguntas y casos clínicos.</p>
-      <div class="plan" id="plan"></div>
     </div>
     <aside class="today" aria-label="Hoy">
+      <div class="tstats" id="tStats"></div>
       <div class="goal"><div class="ring" id="ring"></div><div><h2 id="streakTitle">Racha</h2><p id="streakSub"></p></div></div>
       <div class="week" id="week" aria-label="Esta semana"></div>
       <div class="acts" id="acts"></div>
     </aside>
+    <div class="plan" id="plan"></div>
   </section>
 
   <section class="mapband"><div class="in">
@@ -630,6 +725,8 @@ dialog::backdrop{background:rgb(8 12 20/.55)}
       <div><h2>Materias</h2><p id="matSub"></p></div>
     </div>
     <div class="mats" id="mats"></div>
+    <h3 class="soonh">Próximamente</h3>
+    <div class="soonl" id="soon"></div>
   </div></section>
 
   <section class="lower in">
@@ -723,6 +820,21 @@ dialog::backdrop{background:rgb(8 12 20/.55)}
   </div></section>
   <nav class="stepbar" aria-label="Pasos del tema"><div class="in steps" id="tSteps"></div></nav>
   <div class="tbody in" id="tBody"></div>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Navegación">
+  <button data-nav="home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 24 7l18 15v18a3 3 0 0 1-3 3H30V30H18v13H9a3 3 0 0 1-3-3z" fill="currentColor"/></svg>Inicio</button>
+  <button data-nav="study"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 9c7-2 13-1 17 3v29c-4-4-10-5-17-3z" fill="currentColor"/><path d="M42 9c-7-2-13-1-17 3v29c4-4 10-5 17-3z" fill="currentColor" opacity=".65"/></svg>Estudiar</button>
+  <button data-nav="search"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="5"/><path d="M29 29l12 12" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>Buscar</button>
+  <button data-nav="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-35 24 24)"><rect x="6" y="16" width="36" height="16" rx="8" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M14 16h10v16H14a8 8 0 0 1 0-16z" fill="currentColor"/></g></svg>Fármacos</button>
+  <button data-nav="pomo" id="tbPomo"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="currentColor"/><path d="M24 11c-2-4-6-5-9-4 3 1 5 3 6 5M24 11c2-4 6-5 9-4-3 1-5 3-6 5M24 11v-5" stroke="#2f9e44" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>Pomodoro</b></button>
+</nav>
+<div class="sover hide" id="sOver" role="dialog" aria-label="Buscar">
+  <div class="srch" role="search">
+    <div class="sbar"><input type="search" data-search placeholder="Buscar fármaco, tema o concepto" aria-label="Buscar fármaco, tema o concepto" autocomplete="off"><button class="btn" data-sclose>Cerrar</button></div>
+    <div class="sres hide" role="listbox"></div>
+    <p class="shint">Escribe el nombre de un fármaco, un tema o una palabra (por ejemplo: tos, warfarina, CYP3A4).</p>
+  </div>
 </div>
 
 <dialog id="sheet"></dialog>
