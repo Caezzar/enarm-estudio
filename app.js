@@ -184,12 +184,14 @@ function tNext() {
 
 /* ---------- vistas ---------- */
 let MCUR = null;
-function show(v) { ['home', 'materia', 'farmacos', 'tema', 'quiz', 'result'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); document.body.dataset.view = v; const nv = v === 'home' ? 'home' : v === 'farmacos' ? 'fx' : (v === 'materia' || v === 'tema') ? 'study' : ''; document.querySelectorAll('#tabbar [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === nv)); }
+function show(v) { ['home', 'materia', 'farmacos', 'calc', 'tema', 'quiz', 'result'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); document.body.dataset.view = v; const nv = v === 'home' ? 'home' : v === 'farmacos' ? 'fx' : v === 'calc' ? 'calc' : (v === 'materia' || v === 'tema') ? 'study' : ''; document.querySelectorAll('#tabbar [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === nv)); }
 function route() {
   if (Z && !$('#quiz').classList.contains('hide')) return;
   const h = location.hash.slice(1);
   if (h.startsWith('tema-') && TEMAS[h.slice(5)]) { renderTema(h.slice(5)); show('tema'); window.scrollTo(0, 0); return; }
   if (h.startsWith('m-') && MATI[h.slice(2)] && MATI[h.slice(2)].ruta) { renderMateria(h.slice(2)); show('materia'); window.scrollTo(0, 0); return; }
+  if (h === 'calc') { renderCalcs(); show('calc'); window.scrollTo(0, 0); return; }
+  if (h.startsWith('calc-') && CI[h.slice(5)]) { renderCalc(h.slice(5)); show('calc'); window.scrollTo(0, 0); return; }
   if (h === 'farmacos') { renderFarmacos(); show('farmacos'); window.scrollTo(0, 0); return; }
   renderHome(); show('home'); window.scrollTo(0, 0);
 }
@@ -348,27 +350,20 @@ function renderHome() {
     ['sim', 'reloj', 'Simulacro', '20 casos clínicos en 20 minutos', '', false]
   ].map(([go, ic, b, sp, em, dis, hot]) => `<button class="act${hot && !dis ? ' hot' : ''}" data-go="${go}" ${dis ? 'disabled' : ''}><i>${icon(ic)}</i><span><b>${b}</b>${sp}</span>${em !== '' ? `<em>${em}</em>` : '<span></span>'}</button>`).join('');
 
-  $('#matSub').textContent = `${plural(MATS.length, 'materia lista', 'materias listas')} para estudiar. Las demás se agregan una por una.`;
-  const soonM = CAT.filter(mt => !mt.ruta);
-  $('#soon').innerHTML = soonM.map(mt => `<button class="srow" style="--c:${mt.color}" data-soon="${mt.id}"><i>${icon(mt.ic)}</i><span><b>${esc(mt.nombre)}</b><small>${esc(mt.desc)}</small></span></button>`).join('');
-  $('#soonCount').textContent = soonM.length;
-  $('#mats').innerHTML = MATS.map(mt => {
-    const st = matStats(mt), lt = lastFor(mt);
-    return `<article class="feat" style="--c:${mt.color}">
-      <button class="fart" data-mat="${mt.id}" aria-label="Abrir ${esc(mt.nombre)}"><span class="fbub b1"></span><span class="fbub b2"></span>${icon(mt.ic)}<em>${pct(st.prog)}%<small>de avance</small></em></button>
-      <div class="fbody">
-        <small class="fkick">Materia activa · ${mt.ruta.modulos.length} módulos · ${st.all.length} temas</small>
-        <h3>${esc(mt.nombre)}</h3>
-        <p>${esc(mt.desc)}</p>
-        <div class="fprog"><div class="track"><u style="width:${pct(st.done / st.all.length)}%"></u></div><span><b>${st.done}</b> de ${st.all.length} temas estudiados · <b>${st.ready.length}</b> con teoría lista</span></div>
-        <div class="fmods">${mt.ruta.modulos.map((m, i) => `<button data-mat="${mt.id}" style="--k:${m.color}" title="${esc(m.desc || '')}"><i></i>${i + 1}. ${esc(m.nombre)}</button>`).join('')}</div>
-        <div class="fbtns"><button class="btn yel" data-mat="${mt.id}">Abrir ${esc(mt.nombre)} →</button>${lt ? `<button class="btn" data-tema="${lt.id}">Seguir con ${esc(lt.nombre.length > 28 ? lt.nombre.slice(0, 26) + '…' : lt.nombre)}</button>` : ''}</div>
-      </div>
-    </article>`;
+  $('#matSub').textContent = 'Toca una materia para ver su ruta. Las grises llegan pronto.';
+  const lt = lastFor();
+  $('#cont0').innerHTML = lt ? `<button class="contb" data-tema="${lt.id}" style="--c:${lt.color || 'var(--cob)'}"><i>▶</i><span><small>Continuar donde te quedaste</small><b>${esc(lt.nombre)}</b></span><em>${esc(TOPIC[lt.id] ? TOPIC[lt.id].mod.nombre : '')}</em></button>` : '';
+  $('#mats').innerHTML = CAT.map(mt => {
+    if (!mt.ruta) return `<button class="tile off" data-soon="${mt.id}" style="--c:${mt.color}" title="${esc(mt.nombre)}: próximamente"><span class="tlock">${icon('candado')}</span><i>${icon(mt.ic)}</i><b>${esc(mt.corto || mt.nombre)}</b><small>Pronto</small></button>`;
+    const st = matStats(mt), p = pct(st.prog);
+    return `<button class="tile on" data-mat="${mt.id}" style="--c:${mt.color}"><em>${p}%</em><i>${icon(mt.ic)}</i><b>${esc(mt.nombre)}</b><small>${st.done} de ${st.all.length} temas · ${mt.ruta.modulos.length} módulos</small><span class="tbar"><u style="width:${Math.max(p, 3)}%"></u></span></button>`;
   }).join('');
-  $('#tools').innerHTML = `<a class="tool" href="#farmacos" style="--c:#0c8599"><i>${icon('pastilla')}</i><span><b>Índice de fármacos</b><small>${FARMACOS.length} fármacos por sistema y familia: mecanismo, usos, efectos adversos y el dato que pregunta el ENARM</small></span><em>→</em></a>
-    <button class="tool" data-nav="search" style="--c:#7048e8"><i>${icon('lupa')}</i><span><b>Buscador</b><small>Encuentra cualquier fármaco, tema, sección o flashcard</small></span><em>→</em></button>
-    <button class="tool" data-plan style="--c:#e67700"><i>${icon('calendario')}</i><span><b>Plan de estudio</b><small>${S.plan.ex ? 'Revisa o cambia tus fechas' : 'Pon la fecha de tu ENARM y tu meta semanal'}</small></span><em>→</em></button>`;
+  $('#tools').innerHTML = [
+    ['#farmacos', '', 'pastilla', '#0c8599', 'Fármacos', FARMACOS.length + ' fichas'],
+    ['#calc', '', 'calc', '#2f9e44', 'Calculadoras', CALCS.length + ' escalas y fórmulas'],
+    ['', 'data-nav="search"', 'lupa', '#7048e8', 'Buscar', 'En todo el contenido'],
+    ['', 'data-plan', 'calendario', '#e67700', 'Plan de estudio', S.plan.ex ? 'Revisa tus fechas' : 'Crea el tuyo']
+  ].map(([h, at, ic, c, n, sb]) => h ? `<a class="qk" href="${h}" style="--c:${c}"><i>${icon(ic)}</i><b>${n}</b><small>${sb}</small></a>` : `<button class="qk" ${at} style="--c:${c}"><i>${icon(ic)}</i><b>${n}</b><small>${sb}</small></button>`).join('');
 
   const end = t + (6 - wday(t)), start = end - 18 * 7 + 1; let cells = '';
   for (let n = start; n <= end; n++) {
@@ -488,6 +483,7 @@ function searchIndex() {
   if (SIDX) return SIDX;
   const E = [], add = e => { e.raw = e.raw ? String(e.raw).replace(/\*\*/g, '') : ''; e.ht = norm(e.title); e.hb = norm(e.raw); E.push(e); };
   FARMACOS.forEach((f, i) => add({ k: 'f', i, title: f.n, sub: f.g, raw: [...(f.a || []), f.g, f.mec, f.uso].join(' · '), alias: norm((f.a || []).join(' ')), c: FXC(f), ic: 'pastilla' }));
+  CALCS.forEach(c => { const k = ccat(c.cat); add({ k: 'k', id: c.id, title: c.n, sub: 'Calculadora · ' + k[1], raw: c.d, c: k[2], ic: 'calc' }); });
   MATS.forEach(mt => mt.ruta.modulos.forEach(m => m.temas.forEach(tp => add({ k: 't', id: tp.id, ready: !!TEMAS[tp.id], title: tp.nombre, sub: mt.nombre + ' · ' + m.nombre + (TEMAS[tp.id] ? '' : ' · en preparación'), raw: tp.desc || '', c: m.color, ic: m.ic }))));
   Object.values(TEMAS).forEach(T => {
     const sn = {};
@@ -528,7 +524,7 @@ function runSearch(q) {
   res.sort((a, b) => b[0] - a[0]);
   return { toks, res: res.map(r => r[1]) };
 }
-const SGROUPS = [['f', 'Fármacos', 6], ['t', 'Temas', 4], ['s', 'Secciones de teoría', 5], ['c', 'Flashcards', 5]];
+const SGROUPS = [['f', 'Fármacos', 6], ['k', 'Calculadoras', 3], ['t', 'Temas', 4], ['s', 'Secciones de teoría', 5], ['c', 'Flashcards', 5]];
 function renderSearch(box) {
   const inp = box.querySelector('input'), out = box.querySelector('.sres'), q = inp.value.trim();
   const r = runSearch(q);
@@ -537,7 +533,7 @@ function renderSearch(box) {
   SGROUPS.forEach(([k, name, cap]) => {
     const g = r.res.filter(e => e.k === k).slice(0, cap); if (!g.length) return;
     html += `<h4>${name}</h4>` + g.map(e => {
-      const attr = e.k === 'f' ? `data-farmaco="${e.i}"` : e.k === 't' ? (e.ready ? `data-tema="${e.id}"` : `data-pend="${e.id}"`) : `data-tema="${e.tema}" data-sec="${e.sec}"`;
+      const attr = e.k === 'f' ? `data-farmaco="${e.i}"` : e.k === 'k' ? `data-calcgo="${e.id}"` : e.k === 't' ? (e.ready ? `data-tema="${e.id}"` : `data-pend="${e.id}"`) : `data-tema="${e.tema}" data-sec="${e.sec}"`;
       let sub = esc(e.sub);
       if ((e.k === 's' || e.k === 'c') && !r.toks.every(t => e.ht.includes(t))) { const sn = snippet(e.raw, r.toks); if (sn) sub += ' — ' + sn; }
       return `<button ${attr} style="--c:${e.c}"><i>${icon(e.ic)}</i><span><b>${hl(e.title, r.toks)}</b><small>${sub}</small></span></button>`;
@@ -1036,11 +1032,105 @@ document.addEventListener('click', e => {
   if (n === 'home') { if (location.hash && location.hash !== '#') location.hash = ''; else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   if (n === 'study') { const mt = temaMat(S.last) || MATS[0]; const h = '#m-' + mt.id; if (location.hash === h) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.hash = h; }
   if (n === 'fx') location.hash = 'farmacos';
+  if (n === 'calc') location.hash = 'calc';
   if (n === 'search' && matchMedia('(min-width:761px)').matches) { const i = document.querySelector('body > div:not(.hide) .top [data-search]'); if (i) { window.scrollTo({ top: 0, behavior: 'smooth' }); i.focus(); } return; }
   if (n === 'search') { const ov = $('#sOver'); ov.classList.remove('hide'); const i = ov.querySelector('input'); i.value = ''; ov.querySelector('.sres').classList.add('hide'); setTimeout(() => i.focus(), 30); }
   if (n === 'pomo') { $('#pomoPanel').classList.toggle('hide'); pRender(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sOver').classList.contains('hide')) closeSearch(); });
+
+
+/* ---------- calculadoras ---------- */
+const CALCS = window.CALCS || [], CCAT = window.CALC_CAT || [], CI = {};
+CALCS.forEach(c => { CI[c.id] = c; });
+const ccat = id => CCAT.find(x => x[0] === id) || ['gen', 'Generales', '#495057', 'grafica'];
+let CV = {}, CCUR = null, cFilt = 'all';
+const CREC = 'enarm-calc-rec';
+function calcRecent() { try { return JSON.parse(localStorage.getItem(CREC)) || []; } catch (e) { return []; } }
+function renderCalcs() {
+  CCUR = null;
+  const rec = calcRecent().filter(id => CI[id]);
+  const cats = [['all', 'Todas']].concat(CCAT.filter(c => CALCS.some(x => x.cat === c[0])).map(c => [c[0], c[1]]));
+  $('#cBody').innerHTML = `<section class="in fxhead chead">
+    <h1>Calculadoras</h1>
+    <p class="lead">${CALCS.length} escalas y fórmulas clínicas que salen en el ENARM. Cada una te da el resultado, qué significa y el dato que suelen preguntar.</p>
+    <div class="fxtools"><input type="search" id="cFilter" placeholder="Buscar: Glasgow, sodio, Apgar…" aria-label="Buscar calculadora" autocomplete="off">
+    <nav class="ccats" aria-label="Especialidades">${cats.map(([id, n]) => `<button data-ccat="${id}" aria-pressed="${cFilt === id}">${esc(n)}</button>`).join('')}</nav></div>
+  </section>
+  ${rec.length ? `<section class="in crec"><h3>Usadas recientemente</h3><div>${rec.map(id => `<a href="#calc-${id}">${esc(CI[id].n)}</a>`).join('')}</div></section>` : ''}
+  <section class="in clist" id="cList"></section>`;
+  renderCalcList();
+}
+function renderCalcList() {
+  const fi = $('#cFilter'), q = fi ? norm(fi.value).trim() : '';
+  const L = CALCS.filter(c => (cFilt === 'all' || c.cat === cFilt) && (!q || norm(c.n + ' ' + c.d).includes(q)));
+  const cats = CCAT.filter(k => L.some(c => c.cat === k[0]));
+  $('#cList').innerHTML = cats.length ? cats.map(k => `<div class="cgrp" style="--c:${k[2]}"><h2><i>${icon(k[3])}</i>${esc(k[1])}</h2><div class="cgrid">${L.filter(c => c.cat === k[0]).map(c => `<a class="crow" href="#calc-${c.id}"><span><b>${esc(c.n)}</b><small>${esc(c.d)}</small></span><em>${c.s ? 'Escala' : 'Fórmula'}</em></a>`).join('')}</div></div>`).join('')
+    : '<p class="muted">Ninguna calculadora coincide con esa búsqueda.</p>';
+}
+const ptxt = p => (p > 0 ? '+' : '') + p;
+function cFieldHTML(f, sc) {
+  if (f.t === 'head') return `<h3 class="chd">${esc(f.l)}</h3>`;
+  if (f.t === 'yn') return `<div class="cf yn"><span class="cl">${esc(f.l)}</span><div class="cseg" role="group" aria-label="${esc(f.l)}"><button type="button" data-cf="${f.k}" data-cv="0" aria-pressed="true">No</button><button type="button" data-cf="${f.k}" data-cv="1" aria-pressed="false">Sí${sc ? `<small>${ptxt(f.p)}</small>` : ''}</button></div></div>`;
+  if (f.t === 'sel') return `<fieldset class="cf sel"><legend class="cl">${esc(f.l)}</legend><div class="copts">${f.o.map((o, i) => `<button type="button" data-cf="${f.k}" data-cv="${i}" aria-pressed="false"><span>${esc(o[0])}</span>${sc ? `<small>${ptxt(o[1])}</small>` : ''}</button>`).join('')}</div></fieldset>`;
+  if (f.t === 'num') return `<label class="cf num"><span class="cl">${esc(f.l)}</span><span class="cin"><input type="text" inputmode="decimal" data-cn="${f.k}" placeholder="${esc(f.ph || '')}" autocomplete="off">${f.u ? `<em>${esc(f.u)}</em>` : ''}</span></label>`;
+  if (f.t === 'date') return `<label class="cf num"><span class="cl">${esc(f.l)}</span><span class="cin"><input type="date" data-cd="${f.k}"></span></label>`;
+  return '';
+}
+function renderCalc(id) {
+  const c = CI[id], k = ccat(c.cat); CCUR = c; CV = {};
+  try { localStorage.setItem(CREC, JSON.stringify([id, ...calcRecent().filter(x => x !== id)].slice(0, 6))); } catch (e) {}
+  $('#cBody').innerHTML = `<section class="in cone" style="--c:${k[2]}">
+    <a class="cback" href="#calc">← Todas las calculadoras</a>
+    <div class="ctit"><i>${icon(k[3])}</i><div><small>${esc(k[1])} · ${c.s ? 'Escala' : 'Fórmula'}</small><h1>${esc(c.n)}</h1><p>${esc(c.d)}</p></div></div>
+    <div class="cwrap">
+      <div class="cform">${c.f.map(f => cFieldHTML(f, c.s)).join('')}<button type="button" class="btn" data-creset>Borrar respuestas</button></div>
+      <aside class="cres" id="cRes" aria-live="polite"></aside>
+    </div>
+    ${c.perla ? `<div class="cperla"><b>Dato ENARM</b><p>${esc(c.perla)}</p></div>` : ''}
+    ${c.ref ? `<p class="cref">Referencia: ${esc(c.ref)}</p>` : ''}
+  </section>`;
+  calcRun();
+}
+function calcRun() {
+  const c = CCUR; if (!c) return;
+  const v = {}; let tot = 0, miss = 0;
+  c.f.forEach(f => {
+    if (f.t === 'yn') { v[f.k] = CV[f.k] || 0; if (v[f.k]) tot += f.p; }
+    else if (f.t === 'sel') { if (CV[f.k] == null) miss++; else { v[f.k] = f.o[CV[f.k]][1]; if (c.s) tot += v[f.k]; } }
+    else if (f.t === 'num' || f.t === 'date') v[f.k] = CV[f.k];
+  });
+  tot = Math.round(tot * 10) / 10;
+  let R = null;
+  if (c.s) {
+    if (!miss) {
+      if (c.r) R = c.r(v, tot);
+      else { const b = c.bands.find(x => tot <= x[0]) || c.bands[c.bands.length - 1]; R = { lvl: b[1], t: b[2], x: b[3] }; }
+      if (R.big == null) { R.big = String(tot); R.u = tot === 1 ? 'punto' : 'puntos'; }
+    }
+  } else R = c.r(v);
+  const el = $('#cRes');
+  if (!R) {
+    el.className = 'cres empty';
+    el.innerHTML = c.s ? `<small>Resultado</small><div class="cbig"><b>${tot}</b><span>puntos hasta ahora</span></div><p>Falta${miss > 1 ? 'n' : ''} ${plural(miss, 'respuesta', 'respuestas')}.</p>` : `<small>Resultado</small><div class="cbig"><b>—</b></div><p>Llena los datos para ver el resultado.</p>`;
+    return;
+  }
+  el.className = 'cres ' + (R.lvl || '');
+  el.innerHTML = `<small>Resultado</small>${R.big != null ? `<div class="cbig"><b>${esc(R.big)}</b><span>${esc(R.u || '')}</span></div>` : ''}<h3>${esc(R.t || '')}</h3>${R.x ? `<p>${esc(R.x)}</p>` : ''}${R.rows && R.rows.length ? `<dl>${R.rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}`;
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-calcgo]'); if (g) { closeSearch(); location.hash = 'calc-' + g.dataset.calcgo; return; }
+  const b = e.target.closest('[data-cf]');
+  if (b && CCUR) { CV[b.dataset.cf] = +b.dataset.cv; b.parentNode.querySelectorAll('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b)); calcRun(); return; }
+  if (e.target.closest('[data-creset]') && CCUR) { const y = window.scrollY; renderCalc(CCUR.id); window.scrollTo(0, y); return; }
+  const ct = e.target.closest('[data-ccat]'); if (ct) { cFilt = ct.dataset.ccat; document.querySelectorAll('[data-ccat]').forEach(x => x.setAttribute('aria-pressed', x === ct)); renderCalcList(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.cn && CCUR) { const n = parseFloat(t.value.replace(',', '.')); CV[t.dataset.cn] = isFinite(n) ? n : undefined; calcRun(); }
+  else if (t.dataset.cd && CCUR) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t.value); CV[t.dataset.cd] = m ? Date.UTC(+m[1], m[2] - 1, +m[3]) : undefined; calcRun(); }
+  else if (t.id === 'cFilter') renderCalcList();
+});
 
 /* ---------- arranque ---------- */
 checkFreeze();
