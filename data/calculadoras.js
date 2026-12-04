@@ -596,12 +596,12 @@
 
   /* ---------- relaciones: temas (t) y fármacos (fx) de cada calculadora ---------- */
   const REL = {
-    glasgow: { t: ['toxindromes', 'opioides', 'ansioliticos'], fx: ['Naloxona', 'Flumazenil'] },
-    qsofa: { t: ['penicilinas', 'cefalosporinas', 'simpaticomimeticos'] },
+    glasgow: { t: ['parasimpaticomimeticos', 'parasimpaticoliticos', 'opioides', 'ansioliticos'], fx: ['Naloxona', 'Flumazenil', 'Atropina', 'Pralidoxima', 'Fisostigmina'] },
+    qsofa: { t: ['penicilinas', 'cefalosporinas', 'simpaticomimeticos'], fx: ['Noradrenalina', 'Adrenalina'] },
     chads: { t: ['anticoagulantes', 'antiarritmicos'], fx: ['Warfarina', 'Amiodarona', 'Digoxina'] },
     hasbled: { t: ['anticoagulantes', 'antiplaquetarios'], fx: ['Warfarina', 'Clopidogrel'] },
     'wells-tvp': { t: ['anticoagulantes'], fx: ['Warfarina'] },
-    pam: { t: ['antihipertensivos', 'simpaticomimeticos', 'insuficiencia-cardiaca'], fx: ['Nitroprusiato', 'Labetalol', 'Esmolol'] },
+    pam: { t: ['antihipertensivos', 'simpaticomimeticos', 'simpaticoliticos', 'insuficiencia-cardiaca'], fx: ['Noradrenalina', 'Dobutamina', 'Nitroprusiato', 'Labetalol', 'Esmolol'] },
     qtc: { t: ['antiarritmicos', 'interacciones', 'antipsicoticos', 'macrolidos', 'antiemeticos', 'triciclicos'], fx: ['Amiodarona', 'Claritromicina', 'Fluconazol'] },
     'wells-tep': { t: ['anticoagulantes'], fx: ['Warfarina'] },
     perc: { t: ['anticoagulantes'] },
@@ -624,7 +624,7 @@
     apgar: { t: ['embarazo'] },
     silverman: { t: ['embarazo', 'corticoides'] },
     capurro: { t: ['embarazo'] },
-    westley: { t: ['corticoides', 'simpaticomimeticos'] },
+    westley: { t: ['corticoides', 'simpaticomimeticos'], fx: ['Adrenalina'] },
     holliday: { t: ['pediatria-geriatria'] },
     fpp: { t: ['embarazo', 'utero'] },
     bishop: { t: ['utero'] },

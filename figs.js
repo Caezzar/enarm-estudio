@@ -328,3 +328,129 @@ window.ILLU = {
     }
   });
 }
+
+/* ---------- figuras del Sistema nervioso autónomo ---------- */
+{
+  const chip = (t, c) => `<i style="--k:${c || 'var(--mute)'}">${t}</i>`;
+  Object.assign(window.FIGS, {
+
+    snaMapa() {
+      const col = (n, sub, c, pre, gang, post, rec, org) => `<div class="fx-col" style="--k:${c}">
+        <h4>${n}<small>${sub}</small></h4>
+        <div class="fx-chain">
+          <div class="st"><em>Médula espinal o tallo</em><b>${pre}</b></div>
+          <div class="st"><em>Ganglio</em><b>${gang}</b><span>Acetilcolina sobre receptor nicotínico (N)</span></div>
+          <div class="st"><em>Fibra posganglionar</em><b>${post}</b><span>${rec}</span></div>
+          <div class="st ef"><em>Órgano</em><b>${org}</b></div>
+        </div></div>`;
+      return `<div class="fx-sna">
+        ${col('Simpático', 'pelea o corre', '#e03131', 'Sale de T1 a L2 (toracolumbar)', 'Cerca de la médula: cadena paravertebral o prevertebral', 'Larga, libera noradrenalina', 'Receptores α1, α2, β1, β2 y β3', 'Taquicardia, vasoconstricción, broncodilatación, midriasis')}
+        ${col('Parasimpático', 'descansa y digiere', '#2f9e44', 'Pares III, VII, IX y X, y S2 a S4 (craneosacro)', 'Dentro de la pared del órgano', 'Corta, libera acetilcolina', 'Receptores muscarínicos M1, M2 y M3', 'Bradicardia, peristalsis, broncoconstricción, miosis')}
+        <div class="fx-col exc" style="--k:#f08c00"><h4>Las tres excepciones<small>fibras simpáticas que no usan noradrenalina</small></h4>
+          <ul><li><b>Glándulas sudoríparas:</b> acetilcolina sobre receptores M (por eso la atropina seca y los organofosforados hacen sudar)</li>
+          <li><b>Riñón:</b> dopamina sobre receptores D1 (vasodilatación renal)</li>
+          <li><b>Médula suprarrenal:</b> no hay posganglionar; libera a la sangre 80% adrenalina y 20% noradrenalina</li></ul></div>
+      </div>`;
+    },
+
+    sinapsisSna() {
+      const panel = (n, sub, c, pasos) => `<div class="fx-col" style="--k:${c}"><h4>${n}<small>${sub}</small></h4>
+        <ol class="fx-steps">${pasos.map(([t, d, bloq]) => `<li><b>${t}</b><span>${d}</span>${bloq ? `<div class="fx-chips">${bloq.map(x => chip(x, c)).join('')}</div>` : ''}</li>`).join('')}</ol></div>`;
+      return `<div class="fx-syn">
+        ${panel('Sinapsis adrenérgica', 'noradrenalina', '#e03131', [
+          ['1. Síntesis', 'Tirosina → DOPA → dopamina → noradrenalina (y adrenalina solo en la suprarrenal)', ['Metirosina: tirosina hidroxilasa', 'Carbidopa: DOPA descarboxilasa']],
+          ['2. Almacenamiento', 'El VMAT mete la dopamina a la vesícula, donde se vuelve noradrenalina', ['Reserpina: vacía la vesícula']],
+          ['3. Liberación', 'La entrada de calcio fusiona la vesícula', ['Guanetidina y bretilio: la impiden', 'Anfetamina y tiramina: la fuerzan']],
+          ['4. Receptor', 'α1, α2, β1, β2 en el órgano; el α2 presináptico frena la liberación', ['Agonistas: adrenalina, fenilefrina, salbutamol', 'Bloqueadores: prazosina, propranolol']],
+          ['5. Fin del efecto', 'Recaptación por NET (70 a 90%) y degradación por MAO y COMT', ['Cocaína y tricíclicos: bloquean NET', 'IMAO y entacapona: bloquean la degradación']]
+        ])}
+        ${panel('Sinapsis colinérgica', 'acetilcolina', '#2f9e44', [
+          ['1. Síntesis', 'Colina + acetil-CoA por la colina-acetiltransferasa', ['Hemicolinio: entrada de colina']],
+          ['2. Almacenamiento', 'El transportador VAT la mete a la vesícula', ['Vesamicol']],
+          ['3. Liberación', 'Calcio y proteínas SNARE fusionan la vesícula', ['Toxina botulínica: parálisis flácida']],
+          ['4. Receptor', 'Muscarínicos M1, M2 y M3; nicotínicos Nn (ganglio) y Nm (placa)', ['Agonistas: pilocarpina, betanecol', 'Bloqueadores: atropina, ipratropio, rocuronio']],
+          ['5. Fin del efecto', 'La acetilcolinesterasa la rompe en microsegundos', ['Neostigmina, piridostigmina, fisostigmina, donepezilo', 'Organofosforados: irreversible']]
+        ])}
+      </div>`;
+    },
+
+    receptoresSna() {
+      const t = [
+        ['vaso', 'α1', 'Gq', '#e03131', 'Vaso, iris radial, esfínteres, próstata', 'Vasoconstricción, midriasis, retención urinaria'],
+        ['neurona', 'α2', 'Gi', '#c2255c', 'Terminal presináptica y tallo cerebral', 'Frena la liberación de noradrenalina: baja la presión'],
+        ['corazon', 'β1', 'Gs', '#f76707', 'Corazón y aparato yuxtaglomerular', '↑ frecuencia, contractilidad y conducción AV; ↑ renina'],
+        ['pulmon', 'β2', 'Gs', '#1098ad', 'Bronquio, útero, músculo, hígado, páncreas', 'Broncodilata, relaja el útero, ↑ glucosa, mete K⁺ a la célula'],
+        ['rinon', 'β3', 'Gs', '#0c8599', 'Detrusor y tejido adiposo', 'Relaja la vejiga (mirabegrón) y produce lipólisis'],
+        ['estomago', 'M1', 'Gq', '#7048e8', 'Sistema nervioso central, ganglios, células parietales', 'Secreción de ácido gástrico y funciones cognitivas'],
+        ['corazon', 'M2', 'Gi', '#9c36b5', 'Corazón (freno vagal)', '↓ frecuencia y ↓ conducción AV'],
+        ['glandula', 'M3', 'Gq', '#2f9e44', 'Glándulas, músculo liso, iris esfínter, endotelio', 'Secreción, broncoconstricción, peristalsis, miosis, óxido nítrico'],
+        ['receptor', 'Nn y Nm', 'Canal iónico', '#495057', 'Ganglios y médula suprarrenal (Nn); placa motora (Nm)', 'Transmisión ganglionar y contracción del músculo esquelético'],
+        ['rinon', 'D1', 'Gs', '#e8590c', 'Vaso renal, mesentérico y coronario', 'Vasodilatación renal y natriuresis']
+      ];
+      return `<div class="fx-grid">${t.map(([ic, n, g, c, org, ef]) => `<div class="fx-tile" style="--k:${c}"><svg viewBox="0 0 48 48" aria-hidden="true" style="color:${c}">${window.ICON[ic]}</svg><b>${n}</b><small>${g}</small><span><b>${org}.</b> ${ef}</span></div>`).join('')}</div>`;
+    },
+
+    vasopresores() {
+      const dots = (v, l) => `<i class="fx-dots" data-l="${l}: ">${[1, 2, 3].map(k => `<u class="${v >= k ? 'on' : ''}"></u>`).join('')}</i>`;
+      const r = [
+        ['Adrenalina', 3, 2, 3, 3, 'Anafilaxia y paro cardiaco', '#e03131'],
+        ['Noradrenalina', 3, 3, 2, 0, 'Choque septico: primera línea', '#c2255c'],
+        ['Dopamina', 2, 1, 2, 1, 'Dosis-dependiente; hoy de segunda línea', '#f76707'],
+        ['Dobutamina', 0, 0, 3, 1, 'Choque cardiogénico: inotrópico', '#1098ad'],
+        ['Isoproterenol', 0, 0, 3, 3, 'Bradicardia refractaria; baja la diastólica', '#0c8599'],
+        ['Fenilefrina', 3, 0, 0, 0, 'Hipotensión en anestesia espinal; bradicardia refleja', '#7048e8'],
+        ['Salbutamol', 0, 0, 0, 3, 'Asma e hiperpotasemia', '#2f9e44']
+      ];
+      return `<div class="fx-vp"><div class="fx-vph"><span>Fármaco</span><span>α1</span><span>α2</span><span>β1</span><span>β2</span><span>Para qué</span></div>
+        ${r.map(([n, a1, a2, b1, b2, uso, c]) => `<div class="fx-vpr" style="--k:${c}"><span><b>${n}</b></span>${dots(a1, 'α1')}${dots(a2, 'α2')}${dots(b1, 'β1')}${dots(b2, 'β2')}<span class="uso">${uso}</span></div>`).join('')}
+        <p class="fx-note">Tres puntos llenos = efecto intenso. Fíjate en que la noradrenalina casi no tiene β2 (de ahí que no exista "reversión de la noradrenalina") y que la dobutamina es β1 casi puro.</p></div>`;
+    },
+
+    betaBloq() {
+      const col = (n, sub, c, fx, nota) => `<div class="fx-col" style="--k:${c}"><h4>${n}<small>${sub}</small></h4><ul>${fx.map(x => `<li>${x}</li>`).join('')}</ul><p class="fx-note">${nota}</p></div>`;
+      return `<div class="fx-tri">
+        ${col('Cardioselectivos β1', 'los más seguros en asma y diabetes', '#1098ad',
+          ['<b>Metoprolol</b> (succinato en insuficiencia cardiaca)', '<b>Bisoprolol</b>: el más selectivo', '<b>Atenolol</b>: renal, menos efecto central', '<b>Esmolol</b>: IV ultracorto (9 min)', '<b>Nebivolol</b>: libera óxido nítrico', '<b>Acebutolol</b>: con actividad intrínseca'],
+          'La selectividad es relativa: se pierde con dosis altas.')}
+        ${col('No selectivos β1 y β2', 'contraindicados en asma', '#e03131',
+          ['<b>Propranolol</b>: migraña, temblor, hipertiroidismo, hipertensión portal', '<b>Nadolol</b>: várices esofágicas', '<b>Timolol</b>: colirio para glaucoma', '<b>Sotalol</b>: antiarrítmico, prolonga el QT', '<b>Pindolol</b>: con actividad intrínseca'],
+          'En hipertensión portal se prefieren justamente estos, por el bloqueo β2 esplácnico.')}
+        ${col('Con bloqueo α1 añadido', 'además vasodilatan', '#7048e8',
+          ['<b>Carvedilol</b>: insuficiencia cardiaca e hipertensión', '<b>Labetalol</b>: emergencia hipertensiva del embarazo y disección aórtica'],
+          'Bajan más la presión y producen menos vasoconstricción periférica.')}
+        <div class="fx-col wide" style="--k:#2f9e44"><h4>Los cuatro de la insuficiencia cardiaca<small>únicos con evidencia en FEVI reducida</small></h4>
+          <div class="fx-chips big">${['Metoprolol succinato', 'Bisoprolol', 'Carvedilol', 'Nebivolol'].map(x => chip(x, '#2f9e44')).join('')}</div>
+          <p class="fx-note">Se inician con el paciente compensado, en dosis baja, duplicando cada 2 semanas. Y nunca se suspenden de golpe: crisis de rebote.</p></div>
+      </div>`;
+    },
+
+    anticolinesterasicos() {
+      const r = [
+        ['Edrofonio', 'No', '5 a 15 min', 'Diagnóstico de miastenia (histórico)', '#adb5bd'],
+        ['Neostigmina', 'No', '30 min a 2 h', 'Revertir relajantes, íleo, retención urinaria', '#1098ad'],
+        ['Piridostigmina', 'No', '3 a 6 h', 'Miastenia gravis: tratamiento sintomático', '#0c8599'],
+        ['Fisostigmina', 'Sí', '30 min a 2 h', 'Antídoto del síndrome anticolinérgico', '#e03131'],
+        ['Donepezilo', 'Sí', '24 h', 'Alzhéimer, todas las etapas', '#7048e8'],
+        ['Rivastigmina', 'Sí', '12 h o parche', 'Alzhéimer y demencia por Parkinson', '#9c36b5'],
+        ['Galantamina', 'Sí', '12 a 24 h', 'Alzhéimer leve a moderado', '#862e9c'],
+        ['Organofosforados', 'Sí', 'Irreversible', 'Tóxicos: atropina más pralidoxima', '#c2255c']
+      ];
+      return `<div class="fx-vp cuatro"><div class="fx-vph"><span>Fármaco</span><span>¿Cerebro?</span><span>Duración</span><span>Para qué</span></div>
+        ${r.map(([n, cr, d, uso, c]) => `<div class="fx-vpr" style="--k:${c}"><span><b>${n}</b></span><span class="${cr === 'Sí' ? 'si' : 'no'}">${cr}</span><span>${d}</span><span class="uso">${uso}</span></div>`).join('')}
+        <p class="fx-note">Las aminas cuaternarias (edrofonio, neostigmina, piridostigmina) no cruzan la barrera hematoencefálica; las terciarias sí. Por eso el antídoto del delirio anticolinérgico es la fisostigmina y no la neostigmina.</p></div>`;
+    },
+
+    antimuscarinicos() {
+      const t = [
+        ['ojo', 'Ojo', '#7048e8', 'Midriasis y cicloplejía', 'Fondo de ojo, refracción, uveítis', 'Visión borrosa, fotofobia, crisis de glaucoma de ángulo cerrado'],
+        ['glandula', 'Glándulas', '#0c8599', 'Menos saliva, lágrima y sudor', 'Premedicación anestésica, sialorrea, hiperhidrosis', 'Boca seca, anhidrosis con hipertermia'],
+        ['corazon', 'Corazón', '#e03131', 'Taquicardia (se retira el freno vagal)', 'Bradicardia sintomática: atropina', 'Palpitaciones, empeora una taquiarritmia'],
+        ['pulmon', 'Bronquio', '#1098ad', 'Broncodilatación y menos secreción', 'EPOC: tiotropio. Crisis: ipratropio', 'Tos, sabor metálico'],
+        ['estomago', 'Digestivo', '#f76707', 'Menos peristalsis y secreción', 'Cólico: butilhioscina', 'Estreñimiento, íleo, reflujo'],
+        ['rinon', 'Vejiga', '#2f9e44', 'Relaja el detrusor', 'Vejiga hiperactiva: oxibutinina, solifenacina', 'Retención urinaria, sobre todo con próstata grande'],
+        ['cerebro', 'Sistema nervioso central', '#c2255c', 'Antiemético, antiparkinsoniano, sedante', 'Cinetosis: escopolamina. Distonía: biperideno', 'Confusión, delirio, caídas en el anciano']
+      ];
+      return `<div class="fx-grid">${t.map(([ic, n, c, ef, uso, ram]) => `<div class="fx-tile" style="--k:${c}"><svg viewBox="0 0 48 48" aria-hidden="true" style="color:${c}">${window.ICON[ic]}</svg><b>${n}</b><small>${ef}</small><span><b>Se usa para:</b> ${uso}<br><b>Efecto adverso:</b> ${ram}</span></div>`).join('')}</div>`;
+    }
+  });
+}

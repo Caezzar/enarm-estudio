@@ -38,7 +38,7 @@ window.ALGOS = [
 
   { id: 'sca', n: 'Dolor torácico y síndrome coronario agudo', cat: 'cardio',
     d: 'Del electrocardiograma a la reperfusión: IAM con y sin elevación del ST.',
-    rel: { t: ['antianginosos', 'antiplaquetarios', 'anticoagulantes'], fx: ['Clopidogrel', 'Nitroglicerina', 'Metoprolol', 'Simvastatina', 'Sildenafil'], k: [] },
+    rel: { t: ['antianginosos', 'simpaticoliticos', 'antiplaquetarios', 'anticoagulantes'], fx: ['Clopidogrel', 'Nitroglicerina', 'Metoprolol', 'Simvastatina', 'Sildenafil'], k: [] },
     ref: 'GPC de síndrome coronario agudo con y sin elevación del ST (CENETEC/IMSS); ESC 2023.',
     start: 'ecg',
     nodes: {
@@ -120,7 +120,7 @@ window.ALGOS = [
 
   { id: 'preeclampsia', n: 'Hipertensión en el embarazo y preeclampsia', cat: 'gine',
     d: 'Clasifica el trastorno hipertensivo del embarazo y decide magnesio, antihipertensivo e interrupción.',
-    rel: { t: ['antihipertensivos', 'embarazo', 'utero'], fx: ['Labetalol', 'Hidralazina', 'Nifedipino', 'Alfametildopa'], k: ['pam', 'fpp'] },
+    rel: { t: ['antihipertensivos', 'simpaticoliticos', 'embarazo', 'utero'], fx: ['Labetalol', 'Hidralazina', 'Nifedipino', 'Alfametildopa'], k: ['pam', 'fpp'] },
     ref: 'GPC de enfermedad hipertensiva del embarazo (CENETEC/IMSS); ACOG 2020.',
     start: 'pa',
     nodes: {
