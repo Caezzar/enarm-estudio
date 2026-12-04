@@ -348,14 +348,27 @@ function renderHome() {
     ['sim', 'reloj', 'Simulacro', '20 casos clínicos en 20 minutos', '', false]
   ].map(([go, ic, b, sp, em, dis, hot]) => `<button class="act${hot && !dis ? ' hot' : ''}" data-go="${go}" ${dis ? 'disabled' : ''}><i>${icon(ic)}</i><span><b>${b}</b>${sp}</span>${em !== '' ? `<em>${em}</em>` : '<span></span>'}</button>`).join('');
 
-  $('#matSub').textContent = `${plural(MATS.length, 'materia', 'materias')} con contenido de ${CAT.length}. Las demás se agregan una por una.`;
-  $('#soon').innerHTML = CAT.filter(mt => !mt.ruta).map(mt => `<button class="srow" style="--c:${mt.color}" data-soon="${mt.id}"><i>${icon(mt.ic)}</i><b>${esc(mt.nombre)}</b></button>`).join('');
-  $('#mats').innerHTML = CAT.filter(mt => mt.ruta).map(mt => {
-    if (!mt.ruta) return `<button class="mat soon" style="--c:${mt.color}" data-soon="${mt.id}"><div class="lh"><span class="lic">${icon(mt.ic)}</span><div><small>Próximamente</small><h3>${esc(mt.nombre)}</h3></div><span></span></div><p>${esc(mt.desc)}</p><div class="mfoot"></div></button>`;
-    const st = matStats(mt);
-    return `<button class="mat" style="--c:${mt.color}" data-mat="${mt.id}"><div class="lh"><span class="lic">${icon(mt.ic)}</span><div><small>${mt.ruta.modulos.length} módulos · ${st.all.length} temas</small><h3>${esc(mt.nombre)}</h3></div><span class="lpct">${pct(st.prog)}%</span></div><p>${esc(mt.desc)}</p>
-      <div class="mfoot"><span>${st.done} de ${st.all.length} temas estudiados · ${st.ready.length} con teoría lista</span><div class="track"><u style="width:${pct(st.done / st.all.length)}%"></u></div></div></button>`;
-  }).join('') + `<a class="mat tool" href="#farmacos" style="--c:#0c8599;text-decoration:none;color:inherit"><div class="lh"><span class="lic">${icon('lupa')}</span><div><small>Herramienta</small><h3>Índice de fármacos</h3></div><span class="lpct">${FARMACOS.length}</span></div><p>La ficha de cada fármaco: mecanismo, usos, efectos adversos, contraindicaciones y el dato que pregunta el ENARM.</p><div class="mfoot"><span>Abrir índice →</span></div></a>`;
+  $('#matSub').textContent = `${plural(MATS.length, 'materia lista', 'materias listas')} para estudiar. Las demás se agregan una por una.`;
+  const soonM = CAT.filter(mt => !mt.ruta);
+  $('#soon').innerHTML = soonM.map(mt => `<button class="srow" style="--c:${mt.color}" data-soon="${mt.id}"><i>${icon(mt.ic)}</i><span><b>${esc(mt.nombre)}</b><small>${esc(mt.desc)}</small></span></button>`).join('');
+  $('#soonCount').textContent = soonM.length;
+  $('#mats').innerHTML = MATS.map(mt => {
+    const st = matStats(mt), lt = lastFor(mt);
+    return `<article class="feat" style="--c:${mt.color}">
+      <button class="fart" data-mat="${mt.id}" aria-label="Abrir ${esc(mt.nombre)}"><span class="fbub b1"></span><span class="fbub b2"></span>${icon(mt.ic)}<em>${pct(st.prog)}%<small>de avance</small></em></button>
+      <div class="fbody">
+        <small class="fkick">Materia activa · ${mt.ruta.modulos.length} módulos · ${st.all.length} temas</small>
+        <h3>${esc(mt.nombre)}</h3>
+        <p>${esc(mt.desc)}</p>
+        <div class="fprog"><div class="track"><u style="width:${pct(st.done / st.all.length)}%"></u></div><span><b>${st.done}</b> de ${st.all.length} temas estudiados · <b>${st.ready.length}</b> con teoría lista</span></div>
+        <div class="fmods">${mt.ruta.modulos.map((m, i) => `<button data-mat="${mt.id}" style="--k:${m.color}" title="${esc(m.desc || '')}"><i></i>${i + 1}. ${esc(m.nombre)}</button>`).join('')}</div>
+        <div class="fbtns"><button class="btn yel" data-mat="${mt.id}">Abrir ${esc(mt.nombre)} →</button>${lt ? `<button class="btn" data-tema="${lt.id}">Seguir con ${esc(lt.nombre.length > 28 ? lt.nombre.slice(0, 26) + '…' : lt.nombre)}</button>` : ''}</div>
+      </div>
+    </article>`;
+  }).join('');
+  $('#tools').innerHTML = `<a class="tool" href="#farmacos" style="--c:#0c8599"><i>${icon('pastilla')}</i><span><b>Índice de fármacos</b><small>${FARMACOS.length} fármacos por sistema y familia: mecanismo, usos, efectos adversos y el dato que pregunta el ENARM</small></span><em>→</em></a>
+    <button class="tool" data-nav="search" style="--c:#7048e8"><i>${icon('lupa')}</i><span><b>Buscador</b><small>Encuentra cualquier fármaco, tema, sección o flashcard</small></span><em>→</em></button>
+    <button class="tool" data-plan style="--c:#e67700"><i>${icon('calendario')}</i><span><b>Plan de estudio</b><small>${S.plan.ex ? 'Revisa o cambia tus fechas' : 'Pon la fecha de tu ENARM y tu meta semanal'}</small></span><em>→</em></button>`;
 
   const end = t + (6 - wday(t)), start = end - 18 * 7 + 1; let cells = '';
   for (let n = start; n <= end; n++) {
@@ -1023,6 +1036,7 @@ document.addEventListener('click', e => {
   if (n === 'home') { if (location.hash && location.hash !== '#') location.hash = ''; else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   if (n === 'study') { const mt = temaMat(S.last) || MATS[0]; const h = '#m-' + mt.id; if (location.hash === h) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.hash = h; }
   if (n === 'fx') location.hash = 'farmacos';
+  if (n === 'search' && matchMedia('(min-width:761px)').matches) { const i = document.querySelector('body > div:not(.hide) .top [data-search]'); if (i) { window.scrollTo({ top: 0, behavior: 'smooth' }); i.focus(); } return; }
   if (n === 'search') { const ov = $('#sOver'); ov.classList.remove('hide'); const i = ov.querySelector('input'); i.value = ''; ov.querySelector('.sres').classList.add('hide'); setTimeout(() => i.focus(), 30); }
   if (n === 'pomo') { $('#pomoPanel').classList.toggle('hide'); pRender(); }
 });
