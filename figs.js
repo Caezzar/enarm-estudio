@@ -436,7 +436,7 @@ window.ILLU = {
         ['Organofosforados', 'Sí', 'Irreversible', 'Tóxicos: atropina más pralidoxima', '#c2255c']
       ];
       return `<div class="fx-vp cuatro"><div class="fx-vph"><span>Fármaco</span><span>¿Cerebro?</span><span>Duración</span><span>Para qué</span></div>
-        ${r.map(([n, cr, d, uso, c]) => `<div class="fx-vpr" style="--k:${c}"><span><b>${n}</b></span><span class="${cr === 'Sí' ? 'si' : 'no'}">${cr}</span><span>${d}</span><span class="uso">${uso}</span></div>`).join('')}
+        ${r.map(([n, cr, d, uso, c]) => `<div class="fx-vpr" style="--k:${c}"><span><b>${n}</b></span><span data-l="Cerebro" class="${cr === 'Sí' ? 'si' : 'no'}">${cr}</span><span data-l="Duración">${d}</span><span class="uso">${uso}</span></div>`).join('')}
         <p class="fx-note">Las aminas cuaternarias (edrofonio, neostigmina, piridostigmina) no cruzan la barrera hematoencefálica; las terciarias sí. Por eso el antídoto del delirio anticolinérgico es la fisostigmina y no la neostigmina.</p></div>`;
     },
 

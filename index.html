@@ -635,7 +635,7 @@ dialog::backdrop{background:rgb(8 12 20/.55)}
  .fx-vpr>span:first-child,.fx-vpr .uso{flex:0 0 100%}
  .fx-vpr .fx-dots{align-items:center;gap:4px}
  .fx-vpr .fx-dots::before{content:attr(data-l);font-size:1rem;color:var(--mute);font-weight:700;margin-right:2px}
- .fx-vp.cuatro .fx-vpr span:nth-child(2)::before{content:"Cerebro: ";color:var(--mute);font-weight:700}
+ .fx-vp.cuatro .fx-vpr span[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-weight:700}
  table{font-size:1rem}
  .stack thead{display:none}.stack tr{display:grid;padding:8px 12px;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{border:0!important;padding:3px 0;background:none!important}.stack td::before{content:attr(data-l);display:block;font-size:0.9375rem;color:var(--mute);font-weight:700}
  .gr small{display:none}
@@ -941,6 +941,7 @@ fieldset.cf legend{float:left;width:100%;margin-bottom:8px;padding:0}
  .alnk{margin-left:42px}
 }
 </style>
+<link rel="stylesheet" href="ui.css?v=11">
 </head>
 <body>
 
@@ -1113,23 +1114,35 @@ fieldset.cf legend{float:left;width:100%;margin-bottom:8px;padding:0}
 
 <section id="result" class="hide"><div class="res" id="rBody"></div></section>
 
-<script src="data/ruta-farmacologia.js?v=10"></script>
-<script src="data/farmacologia.js?v=10"></script>
-<script src="data/materias.js?v=10"></script>
-<script src="data/farmacos.js?v=10"></script>
-<script src="data/calculadoras.js?v=10"></script>
-<script src="data/algoritmos.js?v=10"></script>
-<script src="data/temas/sna-bases.js?v=10"></script>
-<script src="data/temas/simpaticomimeticos.js?v=10"></script>
-<script src="data/temas/simpaticoliticos.js?v=10"></script>
-<script src="data/temas/parasimpaticomimeticos.js?v=10"></script>
-<script src="data/temas/parasimpaticoliticos.js?v=10"></script>
-<script src="data/temas/antihipertensivos.js?v=10"></script>
-<script src="data/temas/conceptos-vias.js?v=10"></script>
-<script src="data/temas/farmacocinetica.js?v=10"></script>
-<script src="data/temas/farmacodinamia.js?v=10"></script>
-<script src="data/temas/interacciones.js?v=10"></script>
-<script src="figs.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="data/ruta-farmacologia.js?v=11"></script>
+<script src="data/farmacologia.js?v=11"></script>
+<script src="data/materias.js?v=11"></script>
+<script src="data/farmacos.js?v=11"></script>
+<script src="data/farmacos-snc.js?v=11"></script>
+<script src="data/calculadoras.js?v=11"></script>
+<script src="data/algoritmos.js?v=11"></script>
+<script src="data/temas/sna-bases.js?v=11"></script>
+<script src="data/temas/simpaticomimeticos.js?v=11"></script>
+<script src="data/temas/simpaticoliticos.js?v=11"></script>
+<script src="data/temas/parasimpaticomimeticos.js?v=11"></script>
+<script src="data/temas/parasimpaticoliticos.js?v=11"></script>
+<script src="data/temas/antihipertensivos.js?v=11"></script>
+<script src="data/temas/anticonvulsivos.js?v=11"></script>
+<script src="data/temas/anestesicos.js?v=11"></script>
+<script src="data/temas/anestesia-general.js?v=11"></script>
+<script src="data/temas/antidepresivos.js?v=11"></script>
+<script src="data/temas/ansioliticos.js?v=11"></script>
+<script src="data/temas/antipsicoticos.js?v=11"></script>
+<script src="data/temas/antiparkinsonianos.js?v=11"></script>
+<script src="data/temas/aine-gota.js?v=11"></script>
+<script src="data/temas/opioides.js?v=11"></script>
+<script src="data/temas/antihistaminicos.js?v=11"></script>
+<script src="data/temas/conceptos-vias.js?v=11"></script>
+<script src="data/temas/farmacocinetica.js?v=11"></script>
+<script src="data/temas/farmacodinamia.js?v=11"></script>
+<script src="data/temas/interacciones.js?v=11"></script>
+<script src="figs.js?v=11"></script>
+<script src="figs-m3.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
