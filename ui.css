@@ -1,162 +1,296 @@
-/* Pulso · capa de interfaz "panel"
-   Inspirada en los paneles financieros oscuros: fondo azul profundo, tarjetas de vidrio,
-   controles en píldora y un azul eléctrico como acento. Se carga después del <style> base
-   y solo reajusta superficie, color y forma: no toca el marcado ni la lógica. */
+/* ===========================================================
+   Pulso · interfaz "estación de estudio"  (v11)
+   Armazón de aplicación: barra lateral fija en escritorio, barra superior
+   con buscador grande, lienzo con aire y tipografía pensada para leer.
+   Se carga después del <style> de index.html y solo reajusta forma,
+   color, espacio y ritmo tipográfico. No cambia la lógica.
+   =========================================================== */
 
 :root{
-  --cob:#2f6bff;
-  --link:light-dark(#1f45d6,#9db6ff);
-  --glow:color-mix(in srgb,var(--cob) 42%,transparent);
-  --r-lg:22px;
-  --r-md:16px;
-  --r-sm:12px;
+  --cob:#3d5afe;            /* azul de marca */
+  --cob2:#00c2b2;           /* verde azulado de apoyo */
+  --link:light-dark(#2340d8,#9fb4ff);
+  --glow:color-mix(in srgb,var(--cob) 40%,transparent);
+  --rail:252px;             /* ancho de la barra lateral */
+  --r-xl:26px;
+  --r-lg:20px;
+  --r-md:14px;
+  --gap:clamp(1rem,2.2vw,1.75rem);
 }
 
-/* ---------- fondo y superficies ---------- */
+/* ---------- paleta ---------- */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme=light]){
-    --bg:#070b17;
-    --soft:#0d1426;
-    --sheet:#111a2e;
-    --ink:#eaf0ff;
-    --mute:#8d9ab6;
-    --line:#1e2a44;
-    --sh:0 1px 1px rgb(0 0 0/.35),0 18px 40px rgb(0 0 0/.45);
+    --bg:#060912;--soft:#0c1222;--sheet:#111a2d;--ink:#eef2ff;--mute:#94a1bd;--line:#1d2942;
+    --sh:0 1px 1px rgb(0 0 0/.4),0 20px 44px rgb(0 0 0/.5);
   }
 }
 :root[data-theme=dark]{
-  --bg:#070b17;
-  --soft:#0d1426;
-  --sheet:#111a2e;
-  --ink:#eaf0ff;
-  --mute:#8d9ab6;
-  --line:#1e2a44;
-  --sh:0 1px 1px rgb(0 0 0/.35),0 18px 40px rgb(0 0 0/.45);
+  --bg:#060912;--soft:#0c1222;--sheet:#111a2d;--ink:#eef2ff;--mute:#94a1bd;--line:#1d2942;
+  --sh:0 1px 1px rgb(0 0 0/.4),0 20px 44px rgb(0 0 0/.5);
+}
+:root[data-theme=light]{
+  --soft:#f4f6fb;--line:#e4e8f2;--sh:0 1px 2px rgb(20 28 48/.05),0 14px 34px rgb(20 28 48/.07);
 }
 
 body{
   background:
-    radial-gradient(1200px 620px at 12% -8%, color-mix(in srgb,var(--cob) 16%,transparent), transparent 62%),
-    radial-gradient(900px 520px at 100% 0%, color-mix(in srgb,#7048e8 12%,transparent), transparent 60%),
+    radial-gradient(1100px 560px at 8% -10%, color-mix(in srgb,var(--cob) 14%,transparent), transparent 60%),
+    radial-gradient(900px 480px at 100% 4%, color-mix(in srgb,var(--cob2) 11%,transparent), transparent 58%),
     var(--bg);
   background-attachment:fixed;
+  letter-spacing:-.004em;
+}
+h1,h2,h3{letter-spacing:-.025em}
+
+/* ===========================================================
+   1 · Barra lateral (escritorio)
+   =========================================================== */
+.sbrand{display:none}
+
+@media (min-width:961px){
+  body{padding-left:var(--rail)}
+  body[data-view=quiz],body[data-view=result]{padding-left:0}
+
+  .tabbar{
+    display:flex!important;flex-direction:column;gap:4px;
+    position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:50;
+    padding:20px 14px calc(20px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--sheet) 70%,var(--bg));
+    border-right:1px solid var(--line);
+    backdrop-filter:blur(14px);
+    overflow:auto;overscroll-behavior:contain;
+  }
+  body[data-view=quiz] .tabbar,body[data-view=result] .tabbar{display:none!important}
+
+  .sbrand{
+    display:flex;align-items:center;gap:11px;
+    text-decoration:none;color:var(--ink);font-weight:800;font-size:1.3rem;
+    padding:4px 10px 18px;line-height:1.1;
+  }
+  .sbrand svg{flex:none;filter:drop-shadow(0 6px 14px rgb(232 67 79/.35))}
+  .sbrand small{display:block;font-size:.8125rem;font-weight:600;color:var(--mute);letter-spacing:0}
+
+  .tabbar button{
+    display:grid!important;grid-template-columns:26px minmax(0,1fr);
+    align-items:center;justify-items:start;gap:12px;
+    width:100%;border:0;background:none;color:var(--mute);
+    font-size:1.0625rem;font-weight:700;text-align:left;
+    padding:11px 12px;min-height:48px;border-radius:14px;
+    transition:background .14s,color .14s;
+  }
+  .tabbar button svg{width:22px;height:22px}
+  .tabbar button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+  .tabbar button.on{
+    color:#fff;
+    background:linear-gradient(100deg,var(--cob),color-mix(in srgb,var(--cob) 60%,var(--cob2)));
+    box-shadow:0 8px 20px var(--glow);
+  }
+  .tabbar button.on svg{color:#fff}
+  .tabbar #tbPomo{margin-top:auto;border:1px dashed var(--line)}
+  .tabbar #tbPomo svg{color:#e8590c}
+
+  /* la cabecera deja de repetir la marca: ya está en la lateral */
+  #home .top .brand,#materia .top .brand,#farmacos .top .brand,#calc .top .brand,#tema .top .brand{display:none}
 }
 
-/* tarjetas: esquina más suave, filo de vidrio y sombra profunda */
-.today,.line,.panel,.act,.mapcard,.ficha,.fx-tile,.fx-col,.fx-vp,.bdg,.stop,.fx-cyp>div{
-  border-radius:var(--r-lg);
-}
-.act,.btn,.chip,.back,.seg,.fsz,.stp{border-radius:999px}
-.act{border-radius:var(--r-md)}
-.today,.line,.panel,.mapcard,.ficha,.fx-vp{
-  background:
-    linear-gradient(180deg, color-mix(in srgb,var(--ink) 4%,transparent), transparent 42%),
-    var(--sheet);
-  border:1px solid var(--line);
-  box-shadow:var(--sh);
-}
-.line,.panel,.act,.bdg,.btn,.mcases{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-.line:hover,.panel:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--cob) 34%,var(--line))}
-
-/* ---------- barra superior: píldora flotante ---------- */
+/* ===========================================================
+   2 · Barra superior
+   =========================================================== */
 .top{
   position:sticky;top:0;z-index:40;
-  border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);
-  background:color-mix(in srgb,var(--bg) 78%,transparent);
-  backdrop-filter:saturate(1.4) blur(14px);
-  -webkit-backdrop-filter:saturate(1.4) blur(14px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);
+  backdrop-filter:saturate(1.5) blur(16px);
+  -webkit-backdrop-filter:saturate(1.5) blur(16px);
+  border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);
 }
-.brand{letter-spacing:-.02em}
+.top .in{min-height:74px;gap:10px 14px}
+.srch{flex:1 1 320px;max-width:520px}
+@media (min-width:961px){.chips{flex-wrap:nowrap}}
+.srch input{
+  min-height:48px;border-radius:999px;font-size:1.0625rem;
+  background-color:color-mix(in srgb,var(--ink) 5%,transparent);
+  border:1px solid var(--line);
+}
+.srch input:focus{
+  border-color:color-mix(in srgb,var(--cob) 55%,var(--line));
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--cob) 16%,transparent);
+  background-color:var(--sheet);
+}
+.sres{border-radius:var(--r-lg);box-shadow:0 30px 70px rgb(0 0 0/.35)}
 .chip{
-  background:color-mix(in srgb,var(--ink) 7%,transparent);
+  background:color-mix(in srgb,var(--ink) 6%,transparent);
   border:1px solid color-mix(in srgb,var(--line) 85%,transparent);
-  backdrop-filter:blur(8px);
+  min-height:38px;padding:5px 14px;
 }
-.back,.fsz{background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:var(--line)}
-.back:hover{border-color:var(--cob);color:var(--ink)}
+.back,.fsz{background:color-mix(in srgb,var(--ink) 5%,transparent);border-color:var(--line);border-radius:999px}
+.back:hover{border-color:var(--cob)}
 
-/* ---------- botones ---------- */
-.btn{border-radius:999px}
-.btn.pri{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--cob) 92%,#fff),var(--cob));
-  border-color:transparent;color:#fff;
-  box-shadow:0 8px 22px var(--glow);
+/* ===========================================================
+   3 · Lienzo: más aire
+   =========================================================== */
+.in{max-width:1200px;padding-inline:max(3vw,18px)}
+.hero{padding-block:clamp(2rem,5vw,3.5rem);gap:clamp(1.5rem,3.4vw,2.75rem)}
+.hero h1{font-size:clamp(2.25rem,4.6vw,3.5rem)}
+.lead{font-size:1.3125rem;line-height:1.5;margin-block:14px 24px}
+.mapband{padding-block:clamp(2.25rem,5vw,3.75rem);border-block:1px solid var(--line);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cob) 6%,transparent),transparent 40%),var(--soft)}
+.lower{padding-block:clamp(2rem,4.5vw,3rem);gap:var(--gap)}
+.sech{margin-bottom:26px}
+.subh{margin-top:clamp(2rem,4vw,2.75rem)}
+
+/* ---------- tarjetas: vidrio en vez de sombra dura ---------- */
+.today,.plan,.panel,.line,.mapcard,.ficha,.fx-vp,.tile,.qk,.act,.stop{
+  border-radius:var(--r-xl);
 }
-.btn.pri:hover:not([disabled]){filter:brightness(1.06);box-shadow:0 10px 28px var(--glow)}
-.btn:hover:not([disabled]){border-color:color-mix(in srgb,var(--cob) 55%,var(--line))}
+.act{border-radius:var(--r-lg)}
+.today,.plan,.panel,.line,.mapcard,.ficha,.fx-vp{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,transparent),transparent 40%),var(--sheet);
+  border:1px solid var(--line);box-shadow:var(--sh);
+}
+.today,.plan,.panel{padding:clamp(1.25rem,2.6vw,1.75rem)}
+.line:hover,.panel:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--cob) 32%,var(--line))}
+.line,.panel,.tile,.qk,.act,.btn{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,filter .16s ease}
 
-/* ---------- héroe y panel de hoy ---------- */
-.cont{
-  border-radius:26px;
+/* los mosaicos pierden la sombra "de juguete" */
+.tile,.qk{box-shadow:var(--sh);border-width:1px}
+.tile:hover,.qk:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c,var(--cob)) 45%,var(--line))}
+.tile:active,.qk:active{transform:translateY(0)}
+.tile.on{
+  box-shadow:0 18px 40px color-mix(in srgb,var(--c) 32%,transparent);
+  background:
+    radial-gradient(420px 220px at 82% -20%, color-mix(in srgb,#fff 24%,transparent), transparent 70%),
+    linear-gradient(145deg,color-mix(in srgb,var(--c) 92%,#000 8%),var(--c));
+}
+.tile.on:active{box-shadow:0 12px 28px color-mix(in srgb,var(--c) 30%,transparent)}
+.contb{
+  box-shadow:0 16px 36px color-mix(in srgb,var(--c) 32%,transparent);
+  background:
+    radial-gradient(480px 200px at 88% -40%, color-mix(in srgb,#fff 26%,transparent), transparent 70%),
+    linear-gradient(100deg,color-mix(in srgb,var(--c) 90%,#000 6%),var(--c));
+  border-radius:var(--r-xl);
+}
+.contb:active{transform:translateY(2px)}
+.cont{border-radius:var(--r-xl);
   background:
     radial-gradient(520px 260px at 85% -30%, color-mix(in srgb,#fff 26%,transparent), transparent 70%),
-    linear-gradient(140deg, color-mix(in srgb,var(--c) 88%,#000 6%), var(--c));
-  box-shadow:0 18px 44px color-mix(in srgb,var(--c) 34%,transparent);
-}
-.cont .go{border-radius:999px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
-.today{padding:clamp(1.125rem,2.4vw,1.625rem)}
-.ring span{font-size:1.625rem;letter-spacing:-.03em}
-.goal h2{letter-spacing:-.02em}
-.dbox i{border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:var(--line)}
-.dbox.now i{border-color:var(--cob);box-shadow:0 0 0 3px color-mix(in srgb,var(--cob) 22%,transparent)}
-.act{background:color-mix(in srgb,var(--ink) 4%,transparent);border-color:var(--line)}
-.act:hover:not([disabled]){border-color:color-mix(in srgb,var(--cob) 50%,var(--line));transform:translateY(-1px)}
-.act>i{border-radius:14px;background:color-mix(in srgb,var(--cob) 14%,transparent);color:var(--ink)}
+    linear-gradient(140deg,color-mix(in srgb,var(--c) 90%,#000 6%),var(--c));
+  box-shadow:0 18px 44px color-mix(in srgb,var(--c) 32%,transparent)}
+.cont .go{border-radius:999px}
 
-/* ---------- mapa de la ruta ---------- */
-.mapband{
-  background:
-    linear-gradient(180deg, color-mix(in srgb,var(--cob) 7%,transparent), transparent 45%),
-    var(--soft);
-  border-block:1px solid var(--line);
+/* ---------- botones ---------- */
+.btn{border-radius:999px;min-height:48px}
+.btn.pri,.btn.yel{
+  background:linear-gradient(100deg,var(--c,var(--cob)),color-mix(in srgb,var(--c,var(--cob)) 62%,var(--cob2)));
+  border-color:transparent;color:#fff;box-shadow:0 10px 24px color-mix(in srgb,var(--c,var(--cob)) 34%,transparent);
 }
-.lic{border-radius:16px;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 34%,transparent)}
+.btn.pri:hover:not([disabled]),.btn.yel:hover:not([disabled]){filter:brightness(1.07);transform:translateY(-1px)}
+.btn:hover:not([disabled]){border-color:color-mix(in srgb,var(--cob) 50%,var(--line))}
 
-/* ---------- controles segmentados en píldora ---------- */
-.seg{background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);padding:3px;gap:2px;border-radius:999px}
-.seg button{border-radius:999px;min-height:38px}
-.seg button[aria-pressed=true]{
-  background:var(--cob);color:#fff;border-color:transparent;
-  box-shadow:0 6px 16px var(--glow);
-}
-.stepbar{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px)}
-.stp{border-radius:18px}
-.stp[aria-pressed=true]{
-  border-color:transparent;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--cob)) 22%,transparent),color-mix(in srgb,var(--c,var(--cob)) 10%,transparent));
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,var(--cob)) 45%,transparent);
-}
+/* ---------- panel de hoy ---------- */
+.ring span{font-size:1.75rem;letter-spacing:-.04em}
+.dbox i{border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-width:1px;border-color:var(--line)}
+.dbox.now i{border-color:var(--cob);box-shadow:0 0 0 3px color-mix(in srgb,var(--cob) 20%,transparent)}
+.act{background:color-mix(in srgb,var(--ink) 4%,transparent);border-color:var(--line);min-height:66px}
+.act:hover:not([disabled]){transform:translateY(-1px);border-color:color-mix(in srgb,var(--cob) 48%,var(--line))}
+.act>i{border-radius:13px;background:color-mix(in srgb,var(--cob) 15%,transparent)}
+.lic{border-radius:16px;box-shadow:0 10px 22px color-mix(in srgb,var(--c) 32%,transparent)}
+.track i,.prog i,.stp .bar u,.tbar u{background:linear-gradient(90deg,var(--cob),var(--cob2))}
 
-/* ---------- tema: encabezado y lectura ---------- */
+/* ===========================================================
+   4 · Tema: cabecera, pasos y lectura
+   =========================================================== */
 .thero{
   background:
-    radial-gradient(760px 320px at 8% -40%, color-mix(in srgb,var(--c,var(--cob)) 26%,transparent), transparent 68%),
+    radial-gradient(820px 340px at 6% -45%, color-mix(in srgb,var(--c,var(--cob)) 28%,transparent), transparent 66%),
     var(--soft);
   border-bottom:1px solid var(--line);
 }
+.thero .in{padding-block:clamp(1.75rem,4vw,2.75rem)}
+.thero h1{font-size:clamp(2.125rem,4.4vw,3.125rem)}
+.thero p{font-size:1.1875rem;line-height:1.55;max-width:70ch}
+.crumbs{letter-spacing:.01em}
+
+/* al leer un tema, lo que debe quedarse arriba son los pasos, no la cabecera */
+#tema .top{position:static}
+.stepbar{top:0;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.stp{border-radius:16px}
+.stp[aria-pressed=true]{
+  border-color:transparent;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--cob)) 20%,transparent),color-mix(in srgb,var(--c,var(--cob)) 8%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,var(--cob)) 42%,transparent);
+}
+
+/* lectura cómoda */
+.sec{padding-bottom:clamp(2rem,4.5vw,3rem);margin-bottom:clamp(2rem,4.5vw,3rem)}
+.sec h2{font-size:clamp(1.625rem,2.9vw,2.125rem)}
+.sec p,.sec li{max-width:74ch;line-height:1.66}
+.sec li{margin-bottom:8px}
+.esen{max-width:78ch;border-radius:var(--r-lg);padding:16px 20px;line-height:1.6}
+.ojo,.mnemo{border-radius:var(--r-lg)}
+.tb{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line)}
+.tb th{padding:13px 16px}
+.tb td{padding:12px 16px}
+.toc{border-radius:var(--r-lg)}
 .toc button{border-radius:12px}
-.toc button.cur{background:color-mix(in srgb,var(--cob) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cob) 36%,transparent)}
-.mapcard{box-shadow:var(--sh)}
-.esen{border-radius:var(--r-md)}
-.ojo,.mnemo{border-radius:var(--r-md)}
-.tb{border-radius:var(--r-md);overflow:hidden}
+.toc button.cur{background:color-mix(in srgb,var(--cob) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cob) 34%,transparent)}
+.mapcard{border-radius:var(--r-xl)}
 .fx-tile{border-radius:18px}
 .fx-tile:hover{transform:translateY(-2px)}
+.fx-col{border-radius:18px}
 .fx-chips i{border-radius:999px}
 
-/* ---------- barras y progreso ---------- */
-.track i,.prog i,.stp .bar u{background:linear-gradient(90deg,var(--cob),color-mix(in srgb,var(--cob) 45%,#8fd3ff))}
-.heat i.l1{outline:1px solid color-mix(in srgb,var(--cob) 20%,transparent)}
-
-/* ---------- quiz ---------- */
-.qtop{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px)}
-
-/* ---------- detalles ---------- */
-::selection{background:color-mix(in srgb,var(--cob) 35%,transparent)}
+/* ===========================================================
+   5 · Segmentados, quiz y detalles
+   =========================================================== */
+.seg{background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border-radius:999px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--cob);color:#fff;border-color:transparent;box-shadow:0 6px 16px var(--glow)}
+.qtop{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px)}
+::selection{background:color-mix(in srgb,var(--cob) 32%,transparent)}
 :focus-visible{outline-color:var(--cob)}
-@media (max-width:640px){
-  .today,.line,.panel,.mapcard{border-radius:18px}
+
+/* ===========================================================
+   6 · Móvil y tableta
+   =========================================================== */
+@media (max-width:960px){
+  .top .in{min-height:62px}
+  .srch{flex:1 1 100%;max-width:none}
+}
+/* tableta: la lateral no cabe, así que baja como barra inferior */
+@media (min-width:761px) and (max-width:960px){
+  .tabbar{
+    display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));
+    position:fixed;left:0;right:0;bottom:0;z-index:45;
+    background:color-mix(in srgb,var(--sheet) 94%,transparent);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:5px 8px calc(5px + env(safe-area-inset-bottom));
+  }
+  .tabbar button{
+    display:grid;justify-items:center;align-content:center;gap:3px;
+    border:0;background:none;color:var(--mute);font-size:12px;font-weight:700;
+    padding:4px 2px;min-height:58px;border-radius:14px;
+  }
+  .tabbar svg{width:24px;height:24px}
+  .tabbar button.on{color:var(--ink)}
+  .tabbar button.on svg{color:var(--cob)}
+  .tabbar #tbPomo svg{color:#e8590c}
+  body{padding-bottom:76px}
+  body[data-view=quiz] .tabbar,body[data-view=result] .tabbar{display:none!important}
+}
+
+@media (max-width:760px){
+  .tabbar{
+    background:color-mix(in srgb,var(--sheet) 92%,transparent);
+    border-top:1px solid var(--line);
+    box-shadow:0 -10px 30px rgb(0 0 0/.25);
+  }
+  .tabbar button.on{background:none;color:var(--ink)}
+  .tabbar button.on svg{color:var(--cob)}
+  .hero{padding-block:1.25rem 1.75rem}
+  .today,.plan,.panel,.line,.mapcard{border-radius:18px}
+  .sec p,.sec li{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .line:hover,.panel:hover,.act:hover,.fx-tile:hover{transform:none}
+  .line:hover,.panel:hover,.act:hover,.tile:hover,.qk:hover,.fx-tile:hover,.btn:hover{transform:none}
 }
