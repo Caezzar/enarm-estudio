@@ -167,10 +167,10 @@ const IC = {
 };
 function chipsHTML() {
   const s = streak(), L = lvl(S.xp);
-  return `<span class="chip" title="Racha">${IC.flame}${plural(s, 'día', 'días')}</span>` +
-    `<span class="chip" title="Experiencia total">${IC.bolt}${S.xp} XP</span>` +
-    `<span class="chip" title="Faltan ${lvlXP(L + 1) - S.xp} XP para el siguiente nivel">${IC.cap}Nivel ${L} · ${rango(L)}</span>` +
-    `<span class="chip" title="Protectores de racha: cubren un día sin estudiar. Ganas uno cada 7 días de racha (máximo 2).">${IC.shield}${S.protect}</span>`;
+  return `<span class="chip c-st" title="Racha">${IC.flame}<b>${s}</b><small>${s === 1 ? 'día' : 'días'}</small></span>` +
+    `<span class="chip c-xp" title="Experiencia total">${IC.bolt}<b>${S.xp}</b><small>XP</small></span>` +
+    `<span class="chip c-lv" title="Faltan ${lvlXP(L + 1) - S.xp} XP para el siguiente nivel">${IC.cap}<b>${L}</b><small>Nivel · ${rango(L)}</small></span>` +
+    `<span class="chip c-pr" title="Protectores de racha: cubren un día sin estudiar. Ganas uno cada 7 días de racha (máximo 2).">${IC.shield}<b>${S.protect}</b><small>${S.protect === 1 ? 'protector' : 'protectores'}</small></span>`;
 }
 
 /* ---------- toast ---------- */
